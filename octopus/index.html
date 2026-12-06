@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#030304"><meta name="color-scheme" content="dark"><script>/* hide the page before it paints while the intro plays; octopus3d.js ends it, or removes it if WebGL is missing */if(/[?&]intro(=|&|$)/.test(location.search)||!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("oc-intro-on");</script><title>Octopus · The Model Brain for Revit | Mohammad Azab</title><meta name="description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made. Free preview for Revit 2025."><link rel="canonical" href="https://mohamdazab.com/octopus/"><link rel="icon" href="/octopus/favicon.ico"><link rel="stylesheet" href="/styles.css?v=20261029-monochrome"><meta property="og:type" content="website"><meta property="og:title" content="Octopus · The Model Brain for Revit"><meta property="og:description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made."><meta property="og:url" content="https://mohamdazab.com/octopus/"><meta property="og:image" content="https://mohamdazab.com/octopus/octopus-mark.png"><meta property="og:image:alt" content="Octopus mark"><meta property="og:site_name" content="Mohammad Azab">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#030304"><meta name="color-scheme" content="dark"><meta name="darkreader-lock"><script>/* hide the page before it paints while the intro plays; octopus3d.js ends it, or removes it if WebGL is missing */if(/[?&]intro(=|&|$)/.test(location.search)||!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("oc-intro-on");</script><title>Octopus · The Model Brain for Revit | Mohammad Azab</title><meta name="description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made. Free preview for Revit 2023 to 2027."><link rel="canonical" href="https://mohamdazab.com/octopus/"><link rel="icon" href="/octopus/favicon.ico"><link rel="stylesheet" href="/styles.css?v=20261029-monochrome"><meta property="og:type" content="website"><meta property="og:title" content="Octopus · The Model Brain for Revit"><meta property="og:description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made."><meta property="og:url" content="https://mohamdazab.com/octopus/"><meta property="og:image" content="https://mohamdazab.com/octopus/octopus-mark.png"><meta property="og:image:alt" content="Octopus mark"><meta property="og:site_name" content="Mohammad Azab">
 <style>
 /* Deep space, black, white and grey only (Octopus brand). The scene itself is drawn by space.js. */
-body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--line:rgba(255,255,255,.09);--bone:rgba(255,255,255,.04);--clay:#f1f1f4;--clay-dark:#d6d6dc;background:#030304;color:var(--ink);overflow-x:hidden}
+body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--line:rgba(255,255,255,.09);--bone:rgba(255,255,255,.04);--clay:#f1f1f4;--clay-dark:#d6d6dc;background:#030304;color:var(--ink);overflow-x:hidden}
 #oc-space,#oc-gl{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
 #oc-gl{display:none}.oc-gl #oc-gl{display:block}.oc-gl #oc-space{display:none}
 .oc-gl .oc-orbit>*{visibility:hidden}
@@ -22,15 +22,16 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
 .oc-hero{position:relative;min-height:calc(100dvh - 76px);display:grid;align-items:center;padding:40px 0 90px}
 .oc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
 .oc-tag{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);backdrop-filter:blur(10px)}
-.oc-tag i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px 2px rgba(127,231,255,.8);animation:oc-blink 2.4s ease-in-out infinite}
-.oc-title{font-family:"Manrope",sans-serif;font-size:clamp(68px,12vw,184px);line-height:.86;letter-spacing:-.065em;margin:26px 0 14px;font-weight:800;background:linear-gradient(100deg,#7fe7ff 0%,#ffffff 18%,#b69cff 38%,#ff7ad9 56%,#ffffff 74%,#7fe7ff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:oc-sheen 9s linear infinite;filter:drop-shadow(0 0 40px rgba(182,156,255,.35));text-shadow:none}
+.oc-tag-mark{width:22px;height:22px;filter:invert(1) drop-shadow(0 0 6px rgba(92,200,255,.7));margin:-4px 0 -4px -4px}
+.oc-tag i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px 2px rgba(92,200,255,.85);animation:oc-blink 2.4s ease-in-out infinite}
+.oc-title{font-family:"Manrope",sans-serif;font-size:clamp(68px,12vw,184px);line-height:.86;letter-spacing:-.065em;margin:26px 0 14px;font-weight:800;background:linear-gradient(100deg,#ffffff 0%,#c9d3df 20%,#ffffff 36%,#5cc8ff 52%,#ffffff 68%,#aab6c4 84%,#ffffff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:oc-sheen 9s linear infinite;filter:drop-shadow(0 0 40px rgba(92,200,255,.3));text-shadow:none}
 .oc-sub{font-size:clamp(20px,2.3vw,30px);color:#d7d7de;margin:0 0 22px;letter-spacing:-.02em;font-weight:300}
 .oc-lead{font-size:18px;line-height:1.65;max-width:600px;margin:0 0 34px;color:var(--muted)}
 .oc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .oc-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s}
-.oc-btn.primary{background:linear-gradient(180deg,#ffffff,#dcd6ff);color:#030304;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 30px rgba(127,231,255,.35),0 10px 50px rgba(182,156,255,.35)}
+.oc-btn.primary{background:linear-gradient(180deg,#ffffff,#d6e2ee);color:#030304;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 30px rgba(92,200,255,.4),0 10px 50px rgba(92,200,255,.2)}
 .oc-btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:oc-shine 4.5s ease-in-out infinite}
-.oc-btn.primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #fff,0 0 40px rgba(127,231,255,.55),0 14px 70px rgba(255,122,217,.4)}
+.oc-btn.primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #fff,0 0 44px rgba(92,200,255,.65),0 14px 70px rgba(92,200,255,.3)}
 .oc-btn.secondary{background:rgba(10,10,24,.55);color:var(--ink);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
 .oc-btn.secondary:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
 .oc-small{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
@@ -50,25 +51,25 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
 /* sections */
 .oc-section{padding:110px 0}
 .oc-section h2{font-family:"Manrope",sans-serif;font-size:clamp(34px,4.6vw,68px);letter-spacing:-.045em;line-height:1;margin:14px 0 48px;font-weight:700;max-width:900px}
-.oc-section h2 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet) 50%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.oc-glass{position:relative;border-radius:22px;padding:30px 28px 32px;background:linear-gradient(160deg,rgba(30,26,60,.78),rgba(8,8,18,.74) 60%);border:1px solid rgba(182,156,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,opacity 1s;transform-style:preserve-3d;overflow:hidden}
-.oc-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(127,231,255,.14),rgba(255,122,217,.06) 30%,transparent 50%);opacity:0;transition:opacity .35s;pointer-events:none}
-.oc-glass:hover{border-color:rgba(127,231,255,.45)}
+.oc-section h2 em{font-style:normal;background:linear-gradient(90deg,#ffffff,#9fdcff 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.oc-glass{position:relative;border-radius:22px;padding:30px 28px 32px;background:linear-gradient(160deg,rgba(22,25,32,.8),rgba(6,7,10,.78) 60%);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,opacity 1s;transform-style:preserve-3d;overflow:hidden}
+.oc-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(92,200,255,.16),rgba(255,255,255,.04) 30%,transparent 50%);opacity:0;transition:opacity .35s;pointer-events:none}
+.oc-glass:hover{border-color:rgba(92,200,255,.5)}
 .oc-glass:hover::before{opacity:1}
 .oc-cards,.oc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .oc-cards h3,.oc-steps h3{font-size:20px;margin:22px 0 10px;letter-spacing:-.02em}
 .oc-cards p,.oc-steps p,.oc-list li{color:var(--muted);line-height:1.65;margin:0}
-.oc-num{font-family:"Manrope",sans-serif;font-size:56px;font-weight:800;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(182,156,255,.7);display:block;text-shadow:none}
+.oc-num{font-family:"Manrope",sans-serif;font-size:56px;font-weight:800;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.4);display:block;text-shadow:none}
 .oc-steps .oc-glass{padding-top:34px}
-.oc-dot{position:absolute;top:18px;right:22px;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px 3px rgba(127,231,255,.6)}
+.oc-dot{position:absolute;top:18px;right:22px;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px 3px rgba(92,200,255,.65)}
 .oc-note{margin-top:26px;padding:22px 26px;line-height:1.6;color:#d2d2d9}
 .oc-data{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px}
 .oc-data li{padding:24px 26px 24px 58px;border-radius:18px}
-.oc-data li::after{content:"";position:absolute;left:26px;top:31px;width:10px;height:10px;border-radius:50%;border:1px solid var(--magenta);box-shadow:0 0 10px rgba(255,122,217,.6)}
+.oc-data li::after{content:"";position:absolute;left:26px;top:31px;width:10px;height:10px;border-radius:50%;border:1px solid var(--cyan);box-shadow:0 0 10px rgba(92,200,255,.6)}
 .oc-data a{border-bottom:1px solid rgba(255,255,255,.5)}
 
 .oc-space .contact{background:linear-gradient(180deg,rgba(3,3,4,0),rgba(3,3,4,.85) 30%);color:#fff}
-.oc-space .contact h2{text-shadow:none;background:linear-gradient(120deg,#fff,var(--violet) 55%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.oc-space .contact h2{text-shadow:none;background:linear-gradient(180deg,#ffffff 30%,#8a96a6);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .oc-soon{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 45%,#1a1a1f,#030304 60%);color:#fff}
 .oc-soon[open]{display:grid;place-items:center}
@@ -82,8 +83,8 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
 .oc-space .topbar,.oc-space main,.oc-space .contact{transition:opacity 1.4s ease .2s}
 .oc-intro-on .topbar,.oc-intro-on main,.oc-intro-on .contact{opacity:0;pointer-events:none}
 .oc-intro-word{position:absolute;left:0;right:0;bottom:15vh;text-align:center;font-family:"Manrope",sans-serif;font-weight:800;font-size:clamp(58px,11vw,180px);letter-spacing:.12em;line-height:1;padding-left:.12em}
-.oc-intro-word span{display:inline-block;opacity:0;filter:blur(22px);transform:translateY(40px) scale(1.6);transition:opacity 1.1s ease,filter 1.1s ease,transform 1.3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,#ffffff 20%,var(--violet) 70%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.oc-intro.show .oc-intro-word span{opacity:1;filter:drop-shadow(0 0 24px rgba(127,231,255,.55));transform:none}
+.oc-intro-word span{display:inline-block;opacity:0;filter:blur(22px);transform:translateY(40px) scale(1.6);transition:opacity 1.1s ease,filter 1.1s ease,transform 1.3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,#ffffff 35%,#b8c6d6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.oc-intro.show .oc-intro-word span{opacity:1;filter:drop-shadow(0 0 26px rgba(92,200,255,.6));transform:none}
 .oc-intro-word span:nth-child(2){transition-delay:.07s}.oc-intro-word span:nth-child(3){transition-delay:.14s}.oc-intro-word span:nth-child(4){transition-delay:.21s}.oc-intro-word span:nth-child(5){transition-delay:.28s}.oc-intro-word span:nth-child(6){transition-delay:.35s}.oc-intro-word span:nth-child(7){transition-delay:.42s}
 .oc-intro-sub{position:absolute;left:0;right:0;bottom:calc(15vh - 46px);text-align:center;margin:0;font-size:clamp(13px,1.4vw,18px);letter-spacing:.42em;text-transform:uppercase;color:var(--cyan);opacity:0;transition:opacity 1.2s ease .9s}
 .oc-intro.show .oc-intro-sub{opacity:.9}
@@ -106,12 +107,12 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
 </style></head><body class="oc-space"><canvas id="oc-gl" aria-hidden="true"></canvas><canvas id="oc-space" aria-hidden="true"></canvas><div class="oc-intro" id="oc-intro"><div class="oc-intro-word" aria-hidden="true"><span>O</span><span>C</span><span>T</span><span>O</span><span>P</span><span>U</span><span>S</span></div><p class="oc-intro-sub" aria-hidden="true">The Model Brain for Revit</p><button type="button" class="oc-intro-skip" id="oc-intro-skip">Skip intro</button></div><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="wrap topinner"><a class="brand" href="/" aria-label="Mohammad Azab homepage"><img class="brand-icon" src="/favicon-v6.svg?v=7" alt="" width="34" height="34"><span><span class="brand-word">MOHAMMAD AZAB</span><span class="brand-sub">Architect / Amman</span></span></a><button class="menu-button" type="button" aria-controls="nav" aria-expanded="false">Menu +</button><nav class="navlinks" id="nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#practice">Practice</a><a href="/octopus/" aria-current="page">Octopus</a><a href="/#about">About</a><a href="#contact">Contact ↗</a></nav></div></header>
 <main id="main">
 <section class="oc-hero"><div class="wrap oc-grid"><div class="oc-copy">
-<div class="oc-tag eyebrow"><i></i>Octopus for Revit · Free preview</div>
+<div class="oc-tag eyebrow"><img class="oc-tag-mark" src="octopus-mark.png" alt="" width="22" height="22">Octopus for Revit · Free preview<i></i></div>
 <h1 class="oc-title">Octopus</h1>
 <p class="oc-sub">The Model Brain for Revit.</p>
 <p class="oc-lead">Octopus learns your project from the model: which rooms hold which elements, what changed and what your team decided. Ask it in plain words, and let it do the repetitive work with you. You can see a preview before it changes anything, and every change is one undo.</p>
-<div class="oc-actions" id="download"><button class="oc-btn primary" type="button" id="oc-download" aria-haspopup="dialog">Download for Revit 2025 ↓</button><a class="oc-btn secondary" href="mailto:hello@mohamdazab.com?subject=Octopus%20access%20code">Get an access code ↗</a><a class="oc-btn secondary" href="https://github.com/mohamd3azab/octopus-revit" target="_blank" rel="noopener noreferrer">See it on GitHub ↗</a></div>
-<p class="oc-small">Windows · Autodesk Revit 2025 · Installs for your Windows account, no administrator rights.<br>Free during the preview. An access code is required to use it.<span id="oc-version"></span></p>
+<div class="oc-actions" id="download"><button class="oc-btn primary" type="button" id="oc-download" aria-haspopup="dialog">Download for Revit 2023–2027 ↓</button><a class="oc-btn secondary" href="mailto:hello@mohamdazab.com?subject=Octopus%20access%20code">Get an access code ↗</a><a class="oc-btn secondary" href="https://github.com/mohamd3azab/octopus-revit" target="_blank" rel="noopener noreferrer">See it on GitHub ↗</a></div>
+<p class="oc-small">Windows · Autodesk Revit 2023 to 2027 · Installs for your Windows account, no administrator rights.<br>Free during the preview. An access code is required to use it.<span id="oc-version"></span></p>
 </div><div class="oc-orbit"><div class="oc-core"></div><div class="oc-stage"><span class="oc-ring r2"></span><span class="oc-ring r1"></span><span class="oc-ring r3"></span></div><img class="oc-mark" src="octopus-mark.png" alt="The Octopus mark" width="512" height="512"></div></div></section>
 
 <section class="oc-section"><div class="wrap"><div class="eyebrow">What it does</div><h2>Your model, <em>with a memory.</em></h2>
@@ -127,7 +128,7 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
 <div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">01</span><h3>Download</h3><p>Save the Octopus setup file to your computer.</p></div>
 <div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">02</span><h3>Open</h3><p>Double-click the setup file. If Windows says "Windows protected your PC", choose More info, then Run anyway. The setup is not signed yet during the preview.</p></div>
 <div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">03</span><h3>Install</h3><p>Read and accept the licence, press Install and wait for "You're ready".</p></div>
-<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">04</span><h3>Open Revit</h3><p>Open Revit 2025 and the Octopus tab. Enter your access code the first time.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">04</span><h3>Open Revit</h3><p>Open Revit and the Octopus tab. Enter your access code the first time.</p></div>
 </div>
 <div class="oc-glass oc-note oc-rise"><strong>Revit already open?</strong> Octopus installs while Revit runs and loads the next time Revit starts.</div>
 </div></section>
@@ -149,10 +150,10 @@ body.oc-space{--cyan:#7fe7ff;--violet:#b69cff;--magenta:#ff7ad9;--paper:#030304;
  // version.json names the newest setup (a GitHub release); Octopus in Revit reads the same file to offer updates.
  fetch("version.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(v){
   if(!v||!/^https:\/\/github\.com\/[^?#]+\.exe$/.test(v.Installer||"")||!/^\d+(\.\d+){1,3}$/.test(v.Version||""))return;
-  latest=v;button.textContent="Download Octopus "+v.Version.split(".").slice(0,3).join(".")+" ↓";button.removeAttribute("aria-haspopup");
+  latest=v;button.removeAttribute("aria-haspopup");
   document.getElementById("oc-version").textContent=" Latest version: "+v.Version+".";
  }).catch(function(){});
  button.addEventListener("click",function(){if(latest)location.href=latest.Installer;else soon.showModal()});
  document.getElementById("oc-soon-close").addEventListener("click",function(){soon.close()});
 })();
-</script><script src="octopus3d.js?v=3" defer></script><script src="space.js?v=2" defer></script><script src="/site.js?v=2" defer></script></body></html>
+</script><script src="octopus3d.js?v=8" defer></script><script src="space.js?v=2" defer></script><script src="/site.js?v=2" defer></script></body></html>
