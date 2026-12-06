@@ -1,71 +1,128 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Octopus · The Model Brain for Revit | Mohammad Azab</title><meta name="description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made. Free preview for Revit 2025."><link rel="canonical" href="https://mohamdazab.com/octopus/"><link rel="icon" href="/octopus/favicon.ico"><link rel="stylesheet" href="/styles.css?v=20261029-monochrome"><meta property="og:type" content="website"><meta property="og:title" content="Octopus · The Model Brain for Revit"><meta property="og:description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made."><meta property="og:url" content="https://mohamdazab.com/octopus/"><meta property="og:image" content="https://mohamdazab.com/octopus/octopus-mark.png"><meta property="og:image:alt" content="Octopus mark"><meta property="og:site_name" content="Mohammad Azab">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#030304"><meta name="color-scheme" content="dark"><title>Octopus · The Model Brain for Revit | Mohammad Azab</title><meta name="description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made. Free preview for Revit 2025."><link rel="canonical" href="https://mohamdazab.com/octopus/"><link rel="icon" href="/octopus/favicon.ico"><link rel="stylesheet" href="/styles.css?v=20261029-monochrome"><meta property="og:type" content="website"><meta property="og:title" content="Octopus · The Model Brain for Revit"><meta property="og:description" content="Octopus learns your Revit project from the model and does the repetitive work with you. You can preview a change before it is made."><meta property="og:url" content="https://mohamdazab.com/octopus/"><meta property="og:image" content="https://mohamdazab.com/octopus/octopus-mark.png"><meta property="og:image:alt" content="Octopus mark"><meta property="og:site_name" content="Mohammad Azab">
 <style>
-.oc-hero{padding:72px 0 80px;border-bottom:1px solid var(--line)}
-.oc-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
-.oc-mark{width:100%;max-width:360px;justify-self:end;aspect-ratio:1;border:1px solid var(--line);border-radius:22px;display:grid;place-items:center;background:var(--paper)}
-.oc-mark img{width:72%;height:auto}
-.oc-title{font-size:clamp(56px,9vw,128px);line-height:.92;letter-spacing:-.04em;margin:18px 0 10px;font-weight:700}
-.oc-sub{font-size:clamp(20px,2.2vw,28px);color:var(--muted);margin:0 0 22px}
-.oc-lead{font-size:18px;line-height:1.6;max-width:620px;margin:0 0 30px}
-.oc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-.oc-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid var(--ink)}
-.oc-btn.primary{background:var(--ink);color:var(--paper)}
-.oc-btn.secondary{background:transparent;color:var(--ink)}
+/* Deep space, black, white and grey only (Octopus brand). The scene itself is drawn by space.js. */
+body.oc-space{--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--line:rgba(255,255,255,.09);--bone:rgba(255,255,255,.04);--clay:#f1f1f4;--clay-dark:#d6d6dc;background:#030304;color:var(--ink);overflow-x:hidden}
+#oc-space{position:fixed;inset:0;z-index:0;display:block;pointer-events:none}
+.oc-space main,.oc-space .contact{position:relative;z-index:1}
+.oc-space .topbar{background:rgba(3,3,4,.55);border-bottom:1px solid var(--line)}
+.oc-space .brand-icon{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.oc-space .navlinks a:last-child{border-color:rgba(255,255,255,.4)}
+.oc-space .navlinks a:last-child:hover{background:#f1f1f4;color:#030304}
+.oc-space .menu-button{border-color:rgba(255,255,255,.4);color:var(--ink)}
+.oc-space .navlinks.open{background:rgba(3,3,4,.96);backdrop-filter:blur(18px)}
+.oc-space .eyebrow{color:#b9b9c2}
+.oc-space a{color:inherit}
+
+/* hero */
+.oc-hero{position:relative;min-height:calc(100dvh - 76px);display:grid;align-items:center;padding:40px 0 90px}
+.oc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.oc-tag{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);backdrop-filter:blur(10px)}
+.oc-tag i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px rgba(255,255,255,.7);animation:oc-blink 2.4s ease-in-out infinite}
+.oc-title{font-family:"Manrope",sans-serif;font-size:clamp(68px,12vw,184px);line-height:.86;letter-spacing:-.065em;margin:26px 0 14px;font-weight:800;background:linear-gradient(100deg,#8a8a94 0%,#ffffff 22%,#c9c9d1 40%,#5f5f69 58%,#ffffff 76%,#9a9aa4 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:oc-sheen 9s linear infinite;filter:drop-shadow(0 0 40px rgba(255,255,255,.14))}
+.oc-sub{font-size:clamp(20px,2.3vw,30px);color:#d7d7de;margin:0 0 22px;letter-spacing:-.02em;font-weight:300}
+.oc-lead{font-size:18px;line-height:1.65;max-width:600px;margin:0 0 34px;color:var(--muted)}
+.oc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.oc-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s}
+.oc-btn.primary{background:linear-gradient(180deg,#ffffff,#cfcfd6);color:#030304;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(255,255,255,.18)}
+.oc-btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:oc-shine 4.5s ease-in-out infinite}
+.oc-btn.primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #fff,0 14px 60px rgba(255,255,255,.3)}
+.oc-btn.secondary{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+.oc-btn.secondary:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
 .oc-small{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
-.oc-section{padding:72px 0;border-bottom:1px solid var(--line)}
-.oc-section h2{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.02em;margin:10px 0 34px}
-.oc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-.oc-cards h3{font-size:18px;margin:10px 0 8px}
-.oc-cards p,.oc-steps p,.oc-list li{color:var(--muted);line-height:1.6;margin:0}
-.oc-num{font-size:12px;color:var(--muted);letter-spacing:.1em}
-.oc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-.oc-steps h3{font-size:18px;margin:8px 0}
-.oc-list{margin:0;padding-left:20px;display:grid;gap:10px;max-width:820px}
-.oc-note{margin-top:34px;padding:20px 24px;border-radius:10px;background:var(--bone);line-height:1.6}
-.oc-soon{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ink);color:var(--paper)}
+
+/* the mark, floating inside 3D orbits */
+.oc-orbit{position:relative;perspective:1100px;justify-self:center;width:min(100%,520px);aspect-ratio:1}
+.oc-stage{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.oc-core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.2),rgba(255,255,255,.05) 42%,rgba(255,255,255,0) 70%);box-shadow:0 0 140px rgba(255,255,255,.07);pointer-events:none}
+.oc-mark{position:absolute;inset:24%;width:52%;height:52%;filter:invert(1) drop-shadow(0 0 18px rgba(255,255,255,.45));animation:oc-float 7s ease-in-out infinite}
+.oc-ring{position:absolute;inset:var(--in);border-radius:50%;border:1px solid rgba(255,255,255,var(--a));transform-style:preserve-3d;transform:rotateX(74deg) rotateY(var(--ry));animation:oc-spin var(--t) linear infinite}
+.oc-ring::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(255,255,255,.6)}
+.oc-ring.r1{--in:6%;--a:.28;--ry:-12deg;--t:22s}
+.oc-ring.r2{--in:-4%;--a:.16;--ry:16deg;--t:34s;animation-direction:reverse}
+.oc-ring.r3{--in:15%;--a:.2;--ry:4deg;--t:15s}
+.oc-ring.r3::before{width:5px;height:5px;margin-left:-2.5px;top:-2.5px}
+.oc-scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:22px;height:36px;border:1px solid rgba(255,255,255,.35);border-radius:12px}
+.oc-scroll::after{content:"";position:absolute;left:50%;top:7px;width:2px;height:7px;margin-left:-1px;border-radius:2px;background:#fff;animation:oc-drop 2s ease-in-out infinite}
+
+/* sections */
+.oc-section{padding:110px 0}
+.oc-section h2{font-family:"Manrope",sans-serif;font-size:clamp(34px,4.6vw,68px);letter-spacing:-.045em;line-height:1;margin:14px 0 48px;font-weight:700;max-width:900px}
+.oc-section h2 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.6)}
+.oc-glass{position:relative;border-radius:22px;padding:30px 28px 32px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 60%);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,opacity 1s;transform-style:preserve-3d;overflow:hidden}
+.oc-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 45%);opacity:0;transition:opacity .35s;pointer-events:none}
+.oc-glass:hover{border-color:rgba(255,255,255,.28)}
+.oc-glass:hover::before{opacity:1}
+.oc-cards,.oc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.oc-cards h3,.oc-steps h3{font-size:20px;margin:22px 0 10px;letter-spacing:-.02em}
+.oc-cards p,.oc-steps p,.oc-list li{color:var(--muted);line-height:1.65;margin:0}
+.oc-num{font-family:"Manrope",sans-serif;font-size:56px;font-weight:800;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);display:block}
+.oc-steps .oc-glass{padding-top:34px}
+.oc-dot{position:absolute;top:18px;right:22px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.55)}
+.oc-note{margin-top:26px;padding:22px 26px;line-height:1.6;color:#d2d2d9}
+.oc-data{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px}
+.oc-data li{padding:24px 26px 24px 58px;border-radius:18px}
+.oc-data li::after{content:"";position:absolute;left:26px;top:31px;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.7);box-shadow:0 0 10px rgba(255,255,255,.4)}
+.oc-data a{border-bottom:1px solid rgba(255,255,255,.5)}
+
+.oc-space .contact{background:linear-gradient(180deg,rgba(3,3,4,0),rgba(3,3,4,.85) 30%);color:#fff}
+.oc-space .contact h2{background:linear-gradient(180deg,#fff,#7d7d87);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.oc-soon{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 45%,#1a1a1f,#030304 60%);color:#fff}
 .oc-soon[open]{display:grid;place-items:center}
-.oc-soon h2{font-size:clamp(88px,24vw,380px);line-height:1;letter-spacing:-.06em;margin:0;font-weight:800}
-.oc-soon button{position:absolute;top:24px;right:24px;padding:12px 18px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-weight:700}
-.oc-soon button:focus-visible{outline-color:var(--paper)}
-@media (max-width:900px){.oc-grid{grid-template-columns:1fr}.oc-mark{justify-self:start;max-width:240px}.oc-cards,.oc-steps{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.oc-cards,.oc-steps{grid-template-columns:1fr}.oc-hero{padding:44px 0 56px}}
-</style></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="wrap topinner"><a class="brand" href="/" aria-label="Mohammad Azab homepage"><img class="brand-icon" src="/favicon-v6.svg?v=7" alt="" width="34" height="34"><span><span class="brand-word">MOHAMMAD AZAB</span><span class="brand-sub">Architect / Amman</span></span></a><button class="menu-button" type="button" aria-controls="nav" aria-expanded="false">Menu +</button><nav class="navlinks" id="nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#practice">Practice</a><a href="/octopus/" aria-current="page">Octopus</a><a href="/#about">About</a><a href="#contact">Contact ↗</a></nav></div></header>
+.oc-soon h2{font-family:"Manrope",sans-serif;font-size:clamp(88px,24vw,380px);line-height:1;letter-spacing:-.06em;margin:0;font-weight:800;background:linear-gradient(180deg,#fff,#6d6d77);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oc-soon button{position:absolute;top:24px;right:24px;padding:12px 20px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+
+.oc-rise{opacity:0;transform:translateY(40px) scale(.98)}
+.oc-rise.in{opacity:1;transform:none;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s,border-color .35s}
+.oc-rise.in:hover{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s}
+.oc-space a:focus-visible,.oc-space button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+@keyframes oc-sheen{to{background-position:-220% 0}}
+@keyframes oc-shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes oc-float{0%,100%{transform:translateY(-3%)}50%{transform:translateY(3%)}}
+@keyframes oc-spin{to{transform:rotateX(74deg) rotateY(var(--ry)) rotateZ(360deg)}}
+@keyframes oc-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes oc-drop{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.oc-title,.oc-btn.primary::after,.oc-mark,.oc-ring,.oc-tag i,.oc-scroll::after{animation:none}.oc-rise{opacity:1;transform:none}}
+@media (max-width:1000px){.oc-grid{grid-template-columns:minmax(0,1fr)}.oc-orbit{order:-1;width:min(78vw,380px)}.oc-hero{min-height:0;padding:20px 0 80px}.oc-scroll{display:none}.oc-cards,.oc-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.oc-cards,.oc-steps,.oc-data{grid-template-columns:1fr}.oc-section{padding:72px 0}.oc-btn{width:100%;justify-content:center}.oc-lead{font-size:16px}}
+</style></head><body class="oc-space"><canvas id="oc-space" aria-hidden="true"></canvas><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="wrap topinner"><a class="brand" href="/" aria-label="Mohammad Azab homepage"><img class="brand-icon" src="/favicon-v6.svg?v=7" alt="" width="34" height="34"><span><span class="brand-word">MOHAMMAD AZAB</span><span class="brand-sub">Architect / Amman</span></span></a><button class="menu-button" type="button" aria-controls="nav" aria-expanded="false">Menu +</button><nav class="navlinks" id="nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#practice">Practice</a><a href="/octopus/" aria-current="page">Octopus</a><a href="/#about">About</a><a href="#contact">Contact ↗</a></nav></div></header>
 <main id="main">
 <section class="oc-hero"><div class="wrap oc-grid"><div>
-<div class="eyebrow">Octopus for Revit · Free preview</div>
+<div class="oc-tag eyebrow"><i></i>Octopus for Revit · Free preview</div>
 <h1 class="oc-title">Octopus</h1>
 <p class="oc-sub">The Model Brain for Revit.</p>
 <p class="oc-lead">Octopus learns your project from the model: which rooms hold which elements, what changed and what your team decided. Ask it in plain words, and let it do the repetitive work with you. You can see a preview before it changes anything, and every change is one undo.</p>
 <div class="oc-actions" id="download"><button class="oc-btn primary" type="button" id="oc-download" aria-haspopup="dialog">Download for Revit 2025 ↓</button><a class="oc-btn secondary" href="mailto:hello@mohamdazab.com?subject=Octopus%20access%20code">Get an access code ↗</a><a class="oc-btn secondary" href="https://github.com/mohamd3azab/octopus-revit" target="_blank" rel="noopener noreferrer">See it on GitHub ↗</a></div>
 <p class="oc-small">Windows · Autodesk Revit 2025 · Installs for your Windows account, no administrator rights.<br>Free during the preview. An access code is required to use it.<span id="oc-version"></span></p>
-</div><div class="oc-mark"><img src="octopus-mark.png" alt="The Octopus mark" width="512" height="512"></div></div></section>
+</div><div class="oc-orbit"><div class="oc-core"></div><div class="oc-stage"><span class="oc-ring r2"></span><span class="oc-ring r1"></span><span class="oc-ring r3"></span></div><img class="oc-mark" src="octopus-mark.png" alt="The Octopus mark" width="512" height="512"></div></div><span class="oc-scroll" aria-hidden="true"></span></section>
 
-<section class="oc-section"><div class="wrap"><div class="eyebrow">What it does</div><h2>Your model, with a memory.</h2>
+<section class="oc-section"><div class="wrap"><div class="eyebrow">What it does</div><h2>Your model, <em>with a memory.</em></h2>
 <div class="oc-cards">
-<div><span class="oc-num">01</span><h3>Knows your project</h3><p>Rooms, floors and what is in each room, saved with evidence and approved by you, so answers come from the model and not from guesses.</p></div>
-<div><span class="oc-num">02</span><h3>Shows what changed</h3><p>After approval Octopus follows the model and tells the team what was added, moved or removed, and by whom.</p></div>
-<div><span class="oc-num">03</span><h3>Skills and tools</h3><p>Ceilings, shafts, tags and quantities, ready to use. Teach it a task once, then run it again from your own ribbon tab.</p></div>
-<div><span class="oc-num">04</span><h3>Works with your AI</h3><p>Use the Octopus chat, or connect Claude or Codex. Numbers always come from Octopus. You choose whether a change waits for your Apply or is made at once.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-num">01</span><h3>Knows your project</h3><p>Rooms, floors and what is in each room, saved with evidence and approved by you, so answers come from the model and not from guesses.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-num">02</span><h3>Shows what changed</h3><p>After approval Octopus follows the model and tells the team what was added, moved or removed, and by whom.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-num">03</span><h3>Skills and tools</h3><p>Ceilings, shafts, tags and quantities, ready to use. Teach it a task once, then run it again from your own ribbon tab.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-num">04</span><h3>Works with your AI</h3><p>Use the Octopus chat, or connect Claude or Codex. Numbers always come from Octopus. You choose whether a change waits for your Apply or is made at once.</p></div>
 </div></div></section>
 
-<section class="oc-section"><div class="wrap"><div class="eyebrow">Install</div><h2>A few steps. Then you're in.</h2>
+<section class="oc-section"><div class="wrap"><div class="eyebrow">Install</div><h2>A few steps. <em>Then you're in.</em></h2>
 <div class="oc-steps">
-<div><span class="oc-num">01</span><h3>Download</h3><p>Save the Octopus setup file to your computer.</p></div>
-<div><span class="oc-num">02</span><h3>Open</h3><p>Double-click the setup file. If Windows says "Windows protected your PC", choose More info, then Run anyway. The setup is not signed yet during the preview.</p></div>
-<div><span class="oc-num">03</span><h3>Install</h3><p>Read and accept the licence, press Install and wait for "You're ready".</p></div>
-<div><span class="oc-num">04</span><h3>Open Revit</h3><p>Open Revit 2025 and the Octopus tab. Enter your access code the first time.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">01</span><h3>Download</h3><p>Save the Octopus setup file to your computer.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">02</span><h3>Open</h3><p>Double-click the setup file. If Windows says "Windows protected your PC", choose More info, then Run anyway. The setup is not signed yet during the preview.</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">03</span><h3>Install</h3><p>Read and accept the licence, press Install and wait for "You're ready".</p></div>
+<div class="oc-glass oc-rise" data-tilt><span class="oc-dot"></span><span class="oc-num">04</span><h3>Open Revit</h3><p>Open Revit 2025 and the Octopus tab. Enter your access code the first time.</p></div>
 </div>
-<div class="oc-note"><strong>Revit already open?</strong> Octopus installs while Revit runs and loads the next time Revit starts.</div>
+<div class="oc-glass oc-note oc-rise"><strong>Revit already open?</strong> Octopus installs while Revit runs and loads the next time Revit starts.</div>
 </div></section>
 
-<section class="oc-section"><div class="wrap"><div class="eyebrow">Your data</div><h2>Your project stays yours.</h2>
-<ul class="oc-list">
-<li>Octopus works on your computer. Revit model files are never uploaded.</li>
-<li>What Octopus learns about a project is kept on your computer and in your model.</li>
-<li>When you use the Octopus chat, only your question and the minimum information needed to answer it are sent to the AI service.</li>
-<li>Octopus is an assistant: check every result before you rely on it. <a href="license.html">Read the licence</a>.</li>
+<section class="oc-section"><div class="wrap"><div class="eyebrow">Your data</div><h2>Your project <em>stays yours.</em></h2>
+<ul class="oc-data">
+<li class="oc-glass oc-rise">Octopus works on your computer. Revit model files are never uploaded.</li>
+<li class="oc-glass oc-rise">What Octopus learns about a project is kept on your computer and in your model.</li>
+<li class="oc-glass oc-rise">When you use the Octopus chat, only your question and the minimum information needed to answer it are sent to the AI service.</li>
+<li class="oc-glass oc-rise">Octopus is an assistant: check every result before you rely on it. <a href="license.html">Read the licence</a>.</li>
 </ul>
-<p class="oc-small" style="margin-top:28px">Autodesk and Revit are trademarks of Autodesk, Inc. Octopus is an independent product and is not made or endorsed by Autodesk.</p>
+<p class="oc-small" style="margin-top:34px">Autodesk and Revit are trademarks of Autodesk, Inc. Octopus is an independent product and is not made or endorsed by Autodesk.</p>
 </div></section>
 </main>
 <dialog class="oc-soon" id="oc-soon" aria-labelledby="oc-soon-title"><h2 id="oc-soon-title">SOON</h2><button type="button" id="oc-soon-close">Close</button></dialog>
@@ -81,4 +138,4 @@
  button.addEventListener("click",function(){if(latest)location.href=latest.Installer;else soon.showModal()});
  document.getElementById("oc-soon-close").addEventListener("click",function(){soon.close()});
 })();
-</script><script src="/site.js?v=2" defer></script></body></html>
+</script><script src="space.js?v=1" defer></script><script src="/site.js?v=2" defer></script></body></html>
