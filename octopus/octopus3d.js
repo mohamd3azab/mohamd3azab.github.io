@@ -16,12 +16,12 @@
   var FS = [
     "precision highp float;",
     "uniform vec2 uRes;uniform float uTime;uniform vec3 uOcto;uniform vec3 uRot;uniform float uOpen;",
-    "uniform float uWarp;uniform float uFade;uniform vec2 uCam;uniform float uDim;uniform float uScroll;uniform float uLogo;",
+    "uniform float uWarp;uniform float uFade;uniform vec2 uCam;uniform float uDim;uniform float uScroll;uniform float uLogo;uniform float uQ;",
     "mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
     "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
-    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=rot(.6)*p*2.03+3.1;a*=.5;}return v;}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){if(float(i)>=3.+2.*uQ)break;v+=a*noise(p);p=rot(.6)*p*2.03+3.1;a*=.5;}return v;}",
     "float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}",
     "float sdEll(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}",
     // the page's colours: white, black and one luminous blue (never violet, pink, gold or yellow)
@@ -83,7 +83,7 @@
     " vec3 glow=vec3(0.);",
     " if(h>0.&&uDim>.001){",
     "  float t0=max(-b-sqrt(h),0.),t1=-b+sqrt(h);float t=t0;float hit=0.;float g=0.;float mat=0.;",
-    "  float d=1.;for(int i=0;i<110;i++){vec3 p=ro+rd*t;d=mapO(p,mat);g+=.014/(1.+d*d*90.);",
+    "  float d=1.;for(int i=0;i<110;i++){if(float(i)>56.+54.*uQ)break;vec3 p=ro+rd*t;d=mapO(p,mat);g+=.014/(1.+d*d*90.);",
     "   if(d<.0015*t){hit=1.;break;}t+=d;if(t>t1)break;}",
     // a grazing ray can run out of steps right at the skin: count it as a hit, not as glow
     "  if(hit<.5&&d<.04&&t<t1)hit=1.;",
@@ -177,7 +177,7 @@
     }
     gl.uniform4fv(UP, P); gl.uniform4fv(UB, B);
   }
-  ["uRes", "uTime", "uOcto", "uRot", "uOpen", "uWarp", "uFade", "uCam", "uDim", "uScroll", "uLogo"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ["uRes", "uTime", "uOcto", "uRot", "uOpen", "uWarp", "uFade", "uCam", "uDim", "uScroll", "uLogo", "uQ"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   // WebGL works: hide the 2D fallback and the CSS mark; the shader draws the octopus where the mark was.
   root.classList.add("oc-gl");
@@ -188,7 +188,10 @@
   if (/[?&]intro(=|&|$)/.test(location.search)) still = false;
   var orbit = document.querySelector(".oc-orbit");
   var intro = document.getElementById("oc-intro");
-  var W = 0, H = 0, scale = 0.7;
+  // Drawing size per CSS pixel: follows the screen's pixel density (up to 2), never below one CSS pixel, so phones
+  // stay sharp. A slow device first loses scene detail (uQ: march steps, nebula layers), and only then sharpness.
+  var PR = Math.min(window.devicePixelRatio || 1, 2), FLOOR = 1;
+  var W = 0, H = 0, scale = Math.max(FLOOR, PR * 0.75), quality = 1;
   var mx = 0, my = 0, camX = 0, camY = 0;
   var lastScroll = window.scrollY, scrollWarp = 0;
   var pos = null; // smoothed screen target {x, y, s, dim}
@@ -245,8 +248,8 @@
     if (frames === 40) {
       var avg = acc / frames; frames = 0; acc = 0;
       var old = scale;
-      if (avg > 24 && scale > 0.32) scale = Math.max(0.32, scale * 0.82);
-      else if (avg < 15 && scale < 1) scale = Math.min(1, scale * 1.1);
+      if (avg > 24) { if (quality > 0) quality = Math.max(0, quality - 0.5); else if (scale > FLOOR) scale = Math.max(FLOOR, scale * 0.85); }
+      else if (avg < 15) { if (scale < PR) scale = Math.min(PR, scale * 1.1); else if (quality < 1) quality = Math.min(1, quality + 0.5); }
       if (old !== scale) resize();
     }
     camX += (mx * 160 - camX) * 0.04; camY += (my * 110 - camY) * 0.04;
@@ -286,6 +289,7 @@
     gl.uniform3f(U.uRot, (Math.sin(tt * 0.23) * 0.45 + mx * 0.9) * live + spin, (0.18 + my * 0.35) * live, Math.sin(tt * 0.31) * 0.08 * live);
     gl.uniform1f(U.uOpen, open);
     gl.uniform1f(U.uLogo, pos.logo);
+    gl.uniform1f(U.uQ, quality);
     tentacles(tt, open, pos.logo);
     gl.uniform1f(U.uWarp, warpI);
     gl.uniform1f(U.uFade, fade);
