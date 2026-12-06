@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   var canvas = document.getElementById("oc-space");
-  if (!canvas || !canvas.getContext) return;
+  // octopus3d.js draws the scene when WebGL works; this 2D scene is only the fallback.
+  if (!canvas || !canvas.getContext || document.documentElement.classList.contains("oc-gl")) return;
   var ctx = canvas.getContext("2d");
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -1,0 +1,281 @@
+// Octopus page: a ray-marched 3D octopus in a coloured nebula, drawn by one WebGL fragment shader.
+// It opens with a short intro (a jump through the stars, the octopus arriving, the word assembling),
+// then the octopus settles into the hero (#oc-orbit) and drifts aside as the page scrolls.
+// If WebGL is missing, this file does nothing and space.js draws the 2D scene instead.
+(function () {
+  "use strict";
+  var canvas = document.getElementById("oc-gl");
+  var root = document.documentElement;
+  function noGL() { root.classList.remove("oc-intro-on"); var i = document.getElementById("oc-intro"); if (i) i.remove(); }
+  if (!canvas) return noGL();
+  var gl = null;
+  try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
+  if (!gl) return noGL();
+
+  var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  var FS = [
+    "precision highp float;",
+    "uniform vec2 uRes;uniform float uTime;uniform vec3 uOcto;uniform vec3 uRot;uniform float uOpen;",
+    "uniform float uWarp;uniform float uFade;uniform vec2 uCam;uniform float uDim;uniform float uScroll;",
+    "mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
+    "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+    "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
+    " return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=rot(.6)*p*2.03+3.1;a*=.5;}return v;}",
+    "float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}",
+    "float sdEll(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}",
+    // three colours of the page: cyan, violet, magenta (never yellow)
+    "vec3 iri(float h){h=fract(h)*3.;vec3 c=vec3(.2,.85,1.),v=vec3(.55,.35,1.),m=vec3(1.,.3,.78);",
+    " return h<1.?mix(c,v,h):h<2.?mix(v,m,h-1.):mix(m,c,h-2.);}",
+    // tentacles: 8 curves of 8 round segments each; the points come from tentacles() in JS every frame
+    "uniform vec4 uP[72];uniform vec4 uB[8];float gId;",
+    "float tentacles(vec3 p){float d=1e3;",
+    " for(int i=0;i<8;i++){vec4 b=uB[i];float bd=length(p-b.xyz)-b.w;",
+    "  if(bd>.35){d=min(d,bd);continue;}",
+    "  for(int j=0;j<8;j++){vec4 A=uP[i*9+j];vec4 B=uP[i*9+j+1];",
+    "   vec3 pa=p-A.xyz,ba=B.xyz-A.xyz;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);",
+    "   float dd=length(pa-ba*h)-mix(A.w,B.w,h);",
+    "   if(dd<d){d=dd;gId=(float(j)+h)/8.;}}}",
+    " return d;}",
+    "float mapO(vec3 p,out float mat){",
+    " p-=uOcto;p.xz=rot(uRot.x)*p.xz;p.yz=rot(uRot.y)*p.yz;p.xy=rot(uRot.z)*p.xy;",
+    " float t=uTime;float pulse=1.+.045*sin(t*1.6);",
+    " vec3 m=p-vec3(0.,1.08,-.18);m.yz=rot(-.35)*m.yz;",
+    " float d=sdEll(m,vec3(.78,1.02*pulse,.86));",
+    " d=smin(d,length(p-vec3(0.,.12,0.))-.6,.35);",
+    " gId=0.;float tt=tentacles(p);",
+    " float body=smin(d,tt,.32);",
+    " vec3 e=vec3(abs(p.x),p.y,p.z)-vec3(.42,.36,.43);",
+    " float eye=length(e)-.13;",
+    " mat=eye<body?1.:0.;",
+    " return min(body,eye);}",
+    "float map(vec3 p){float m;return mapO(p,m);}",
+    "vec3 normalAt(vec3 p){vec2 k=vec2(1,-1)*.0015;",
+    " return normalize(k.xyy*map(p+k.xyy)+k.yyx*map(p+k.yyx)+k.yxy*map(p+k.yxy)+k.xxx*map(p+k.xxx));}",
+    "vec3 stars(vec2 uv){vec3 c=vec3(0.);",
+    " for(int k=0;k<3;k++){float fk=float(k);",
+    "  vec2 g=uv*(7.+fk*6.)+uCam*(.015*(fk+1.))+vec2(0.,uScroll*(.15+fk*.12));",
+    "  vec2 id=floor(g);vec2 f=fract(g)-.5;float h=hash(id+fk*17.);",
+    "  if(h>.82){vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.7;float d=length(f-o);",
+    "   float tw=.65+.35*sin(uTime*(1.+h*2.)+h*40.);",
+    "   vec3 tint=mix(vec3(1.),h>.95?vec3(.7,.85,1.):vec3(1.,.8,.95),.5);",
+    "   c+=tint*tw*(smoothstep(.06+.02*fk,0.,d)*1.2+.004/(d*d+.002)*.02)*(.5+.25*fk);}}",
+    " return c;}",
+    "vec3 warp(vec2 uv){float r=length(uv);if(uWarp<.01)return vec3(0.);",
+    " vec2 g=vec2(atan(uv.y,uv.x)*26./6.2832,log(r+.001)*5.-uTime*9.);",
+    " vec2 id=floor(g);vec2 f=fract(g);float h=hash(id);",
+    " float s=step(.72,h)*smoothstep(.12,0.,abs(f.x-.5))*smoothstep(0.,.6,f.y)*smoothstep(1.,.75,f.y);",
+    " return mix(vec3(.6,.9,1.),vec3(1.,.6,.95),hash(id+1.))*s*uWarp*smoothstep(.05,.6,r)*1.6;}",
+    "vec3 nebula(vec2 uv){vec2 p=uv*1.25+uCam*.0006+vec2(uTime*.006,uScroll*.08);",
+    " float n1=fbm(p);float n2=fbm(p*1.9+vec2(5.2,1.3)+n1*1.6);float n3=fbm(p*1.4-vec2(2.,4.)+n2);",
+    " vec3 col=vec3(.012,.014,.05);",
+    " col+=vec3(.2,.07,.42)*smoothstep(.35,.85,n1)*.9;",
+    " col+=vec3(.55,.06,.38)*smoothstep(.55,.95,n2)*.55;",
+    " col+=vec3(.02,.38,.55)*smoothstep(.58,.98,n3)*.55;",
+    " col+=vec3(.7,.75,1.)*pow(smoothstep(.62,1.,n2*n1*1.6),3.)*.35;",
+    " return col;}",
+    "void main(){",
+    " vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;",
+    " vec3 col=nebula(uv)+stars(uv)+warp(uv);",
+    " vec3 ro=vec3(uCam*.0012,0.);vec3 rd=normalize(vec3(uv,-1.6));",
+    " vec3 oc=ro-(uOcto+vec3(0.,.3,0.));float R=3.45;",
+    " float b=dot(oc,rd);float c=dot(oc,oc)-R*R;float h=b*b-c;",
+    " vec3 glow=vec3(0.);",
+    " if(h>0.&&uDim>.001){",
+    "  float t0=max(-b-sqrt(h),0.),t1=-b+sqrt(h);float t=t0;float hit=0.;float g=0.;float mat=0.;",
+    "  for(int i=0;i<96;i++){vec3 p=ro+rd*t;float d=mapO(p,mat);g+=.014/(1.+d*d*90.);",
+    "   if(d<.0015*t){hit=1.;break;}t+=d;if(t>t1)break;}",
+    "  glow=mix(vec3(.45,.3,1.),vec3(.2,.8,1.),.5+.5*sin(uTime*.4))*g*.55;",
+    "  if(hit>.5){vec3 p=ro+rd*t;float mm;mapO(p,mm);float tp=gId;vec3 n=normalAt(p);vec3 v=-rd;",
+    "   float ndv=max(dot(n,v),0.);float fre=pow(1.-ndv,3.);",
+    "   vec3 L1=normalize(vec3(-.6,.8,.65)),L2=normalize(vec3(.8,.2,-.7)),L3=normalize(vec3(.1,-1.,.3));",
+    "   vec3 ir=iri(ndv*.55+tp*.6+p.y*.08+uTime*.025);",
+    "   vec3 oc2;",
+    "   if(mm>.5){float sp=pow(max(dot(reflect(-L1,n),v),0.),90.);",
+    "    oc2=vec3(.01,.01,.02)+ir*.25*fre+vec3(1.)*sp*1.6+vec3(.3,.9,1.)*.08;}",
+    "   else{float dif=max(dot(n,L1),0.);float sp=pow(max(dot(reflect(-L1,n),v),0.),40.);",
+    "    float sss=pow(clamp(1.+dot(n,-L1),0.,1.),2.)*.18;",
+    "    vec3 base=mix(vec3(.12,.1,.22),vec3(.85,.86,.95),.35)*mix(vec3(1.),ir,.55);",
+    "    oc2=base*(.1+dif*.95)+sp*vec3(1.)*.85;",
+    "    oc2+=ir*fre*1.5;",
+    "    oc2+=vec3(1.,.3,.78)*pow(max(dot(n,L2),0.),2.)*.55;",
+    "    oc2+=vec3(.2,.85,1.)*max(dot(n,L3),0.)*.35;",
+    "    oc2+=ir*sss;",
+    "    oc2+=vec3(.3,.9,1.)*smoothstep(.72,1.,tp)*(.7+.3*sin(uTime*3.+tp*20.))*.9;}",
+    "   col=mix(col,oc2,uDim);}",
+    "  col+=glow*uDim;}",
+    " col*=uFade;",
+    " col*=1.-.55*dot(uv*.8,uv*.8);",
+    " col=1.-exp(-col*1.35);col=pow(col,vec3(.92));",
+    " gl_FragColor=vec4(col,1.);}"
+  ].join("\n");
+
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn("[octopus3d]", gl.getShaderInfoLog(s)); return null; }
+    return s;
+  }
+  var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return noGL();
+  var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return noGL();
+  gl.useProgram(prog);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var U = {};
+  var UP = gl.getUniformLocation(prog, "uP"), UB = gl.getUniformLocation(prog, "uB");
+  var P = new Float32Array(72 * 4), B = new Float32Array(8 * 4);
+  // The tentacles' centre lines in the octopus's own space (y up, +z toward the viewer):
+  // each leaves the body outward and down, then curls up toward its tip, with a travelling wave.
+  function tentacles(t, open) {
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4 + Math.PI / 8, ph = i * 1.37;
+      var ox = Math.cos(a), oz = Math.sin(a), sx = -oz, sz = ox;
+      var x = ox * 0.3, y = -0.05, z = oz * 0.3;
+      var pitch = -0.75 + 0.12 * Math.sin(t * 0.9 + ph), yaw = 0;
+      var L = 2.75 + 0.25 * Math.sin(ph * 2.1), l = L / 8;
+      var curl = (0.62 - 0.36 * open) + 0.05 * Math.sin(t * 0.7 + ph);
+      var cx = 0, cy = 0, cz = 0;
+      for (var j = 0; j <= 8; j++) {
+        var s = j / 8, k = (i * 9 + j) * 4;
+        P[k] = x; P[k + 1] = y; P[k + 2] = z; P[k + 3] = 0.27 * Math.pow(1 - s, 0.85) + 0.022;
+        cx += x; cy += y; cz += z;
+        pitch += 0.05 + curl * s * 0.95 + 0.22 * Math.sin(t * 1.8 - j * 0.75 + ph) * (0.3 + s);
+        yaw += 0.16 * Math.sin(t * 1.1 + ph - j * 0.5) * s;
+        var cp = Math.cos(pitch), dxh = Math.cos(yaw), dsh = Math.sin(yaw);
+        x += (ox * dxh + sx * dsh) * cp * l; z += (oz * dxh + sz * dsh) * cp * l; y += Math.sin(pitch) * l;
+      }
+      cx /= 9; cy /= 9; cz /= 9;
+      var r = 0;
+      for (var m = 0; m <= 8; m++) {
+        var q = (i * 9 + m) * 4, dx = P[q] - cx, dy = P[q + 1] - cy, dz = P[q + 2] - cz;
+        r = Math.max(r, Math.sqrt(dx * dx + dy * dy + dz * dz) + P[q + 3]);
+      }
+      B[i * 4] = cx; B[i * 4 + 1] = cy; B[i * 4 + 2] = cz; B[i * 4 + 3] = r;
+    }
+    gl.uniform4fv(UP, P); gl.uniform4fv(UB, B);
+  }
+  ["uRes", "uTime", "uOcto", "uRot", "uOpen", "uWarp", "uFade", "uCam", "uDim", "uScroll"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+  // WebGL works: hide the 2D fallback and the CSS mark; the shader draws the octopus where the mark was.
+  root.classList.add("oc-gl");
+
+  // Reduced motion: no intro, no star jump, no camera sway; the octopus still moves, slowly.
+  // ?intro in the address plays the full intro anyway (to preview it on a machine with reduced motion).
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (/[?&]intro(=|&|$)/.test(location.search)) still = false;
+  var orbit = document.querySelector(".oc-orbit");
+  var intro = document.getElementById("oc-intro");
+  var W = 0, H = 0, scale = 0.7;
+  var mx = 0, my = 0, camX = 0, camY = 0;
+  var lastScroll = window.scrollY, scrollWarp = 0;
+  var pos = null; // smoothed screen target {x, y, s, dim}
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.max(2, Math.round(W * scale)); canvas.height = Math.max(2, Math.round(H * scale));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", function (e) { if (still) return; mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; }, { passive: true });
+
+  function ease(x) { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); }
+  function smooth(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+
+  // Where the octopus belongs when no intro is playing: on the hero mark, then aside and dimmer as the page scrolls.
+  function restingTarget() {
+    var f = Math.min(1, window.scrollY / (H * 0.85));
+    var hx = W * 0.72, hy = H * 0.45, hs = Math.min(W, H) * 0.55;
+    if (orbit) { var r = orbit.getBoundingClientRect(); hx = r.left + r.width / 2; hy = r.top + r.height / 2; hs = r.width * 1.05; }
+    var narrow = W < 1000;
+    // aside: mostly past the right edge, small and dim, so it never sits on what people read
+    var px = W * (narrow ? 0.98 : 0.97), py = H * (0.55 + 0.06 * Math.sin(performance.now() / 4000)), ps = Math.min(W, H) * (narrow ? 0.4 : 0.36);
+    return { x: hx + (px - hx) * f, y: hy + (py - hy) * f, s: hs + (ps - hs) * f, dim: 1 - 0.72 * f };
+  }
+
+  // ---------- intro ----------
+  var INTRO_END = 5.4, introStart = -1, introSkip = false, introDone = !intro || still;
+  if (!introDone) {
+    var skip = function () { if (!introDone) introSkip = true; };
+    var skipBtn = document.getElementById("oc-intro-skip");
+    if (skipBtn) skipBtn.addEventListener("click", skip);
+    window.addEventListener("wheel", skip, { passive: true, once: true });
+    window.addEventListener("touchstart", skip, { passive: true, once: true });
+    window.addEventListener("keydown", skip, { once: true });
+  } else { root.classList.remove("oc-intro-on"); if (intro) intro.remove(); }
+
+  function finishIntro() {
+    introDone = true;
+    root.classList.remove("oc-intro-on");
+    if (intro) { intro.classList.add("out"); setTimeout(function () { intro.remove(); }, 1200); }
+  }
+
+  var startTime = performance.now(), frames = 0, acc = 0, lastNow = 0, running = true;
+  function draw(now) {
+    if (!running) return;
+    var dtm = lastNow ? now - lastNow : 16; lastNow = now;
+    var t = (now - startTime) / 1000;
+    // adapt resolution to keep the frame rate smooth on weaker graphics
+    acc += dtm; frames++;
+    if (frames === 40) {
+      var avg = acc / frames; frames = 0; acc = 0;
+      var old = scale;
+      if (avg > 24 && scale > 0.32) scale = Math.max(0.32, scale * 0.82);
+      else if (avg < 15 && scale < 1) scale = Math.min(1, scale * 1.1);
+      if (old !== scale) resize();
+    }
+    camX += (mx * 160 - camX) * 0.04; camY += (my * 110 - camY) * 0.04;
+    var sy = window.scrollY, dy = Math.abs(sy - lastScroll); lastScroll = sy;
+    if (!still) scrollWarp += (Math.min(1, dy / 60) - scrollWarp) * 0.1;
+
+    var target, open = 1, warpI = scrollWarp * 0.6, fade = 1, spin = 0;
+    if (!introDone) {
+      if (introStart < 0) introStart = t;
+      var T = t - introStart;
+      if (introSkip && T < INTRO_END) { introStart -= (INTRO_END - T); T = INTRO_END; }
+      fade = smooth(0, 1.1, T);
+      warpI = smooth(0.1, 0.7, T) * (1 - smooth(1.5, 2.7, T));
+      var e = ease((T - 0.8) / 2.9);
+      var bigS = Math.min(W, H) * (W < 700 ? 0.95 : 0.72);
+      target = { x: W / 2, y: H * 0.42, s: Math.max(6, bigS * e), dim: smooth(0.8, 1.6, T) };
+      open = smooth(1.3, 3.9, T);
+      spin = (1 - e) * 5.5;
+      if (intro && T > 2.7) intro.classList.add("show");
+      if (T >= INTRO_END) finishIntro();
+      pos = target;
+    } else {
+      target = restingTarget();
+      if (!pos) pos = target;
+      var k = 0.06;
+      pos = { x: pos.x + (target.x - pos.x) * k, y: pos.y + (target.y - pos.y) * k, s: pos.s + (target.s - pos.s) * k, dim: pos.dim + (target.dim - pos.dim) * k };
+    }
+
+    // screen position and size -> world position (camera looks down -z, focal 1.6)
+    var D = (2.7 * 1.6 * H) / (pos.s * 0.5);
+    var wx = ((pos.x - W / 2) / H) * D / 1.6, wy = ((H / 2 - pos.y) / H) * D / 1.6 - 0.3;
+    var tt = still ? t * 0.35 : t;
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform1f(U.uTime, tt);
+    gl.uniform3f(U.uOcto, wx, wy, -D);
+    gl.uniform3f(U.uRot, Math.sin(tt * 0.23) * 0.45 + mx * 0.9 + spin, 0.18 + my * 0.35, Math.sin(tt * 0.31) * 0.08);
+    gl.uniform1f(U.uOpen, open);
+    tentacles(tt, open);
+    gl.uniform1f(U.uWarp, warpI);
+    gl.uniform1f(U.uFade, fade);
+    gl.uniform2f(U.uCam, camX, camY);
+    gl.uniform1f(U.uDim, pos.dim);
+    gl.uniform1f(U.uScroll, sy / H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(draw);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) { lastNow = 0; requestAnimationFrame(draw); }
+  });
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); running = false; root.classList.remove("oc-gl"); finishIntro(); });
+
+  resize();
+  requestAnimationFrame(draw);
+})();
