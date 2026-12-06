@@ -27,22 +27,22 @@
     // the page's colours: white, black and one luminous blue (never violet, pink, gold or yellow)
     "const vec3 BLUE=vec3(.22,.66,1.);",
     "vec3 iri(float h){return mix(vec3(.93,.96,1.),BLUE,.5+.5*sin(h*6.2832));}",
-    // tentacles: 8 curves of 8 round segments each; the points come from tentacles() in JS every frame
-    "uniform vec4 uP[72];uniform vec4 uB[8];float gId;float gW;",
+    // tentacles: 8 curves of 16 round segments each; the points come from tentacles() in JS every frame
+    "uniform vec4 uP[136];uniform vec4 uB[8];float gId;float gW;",
     "float tentacles(vec3 p){float d=1e3;",
     " for(int i=0;i<8;i++){vec4 b=uB[i];float bd=length(p-b.xyz)-b.w;",
     "  if(bd>.35){d=min(d,bd);continue;}",
-    "  for(int j=0;j<8;j++){vec4 A=uP[i*9+j];vec4 B=uP[i*9+j+1];",
+    "  for(int j=0;j<16;j++){vec4 A=uP[i*17+j];vec4 B=uP[i*17+j+1];",
     "   vec3 pa=p-A.xyz,ba=B.xyz-A.xyz;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);",
     "   float dd=length(pa-ba*h)-mix(A.w,B.w,h);",
-    "   if(dd<d){d=dd;gId=(float(j)+h)/8.;}}}",
+    "   if(dd<d){d=dd;gId=(float(j)+h)/16.;}}}",
     " return d;}",
     "float mapO(vec3 p,out float mat){",
     " p-=uOcto;p.xz=rot(uRot.x)*p.xz;p.yz=rot(uRot.y)*p.yz;p.xy=rot(uRot.z)*p.xy;",
     " float t=uTime;float pulse=1.+.045*sin(t*1.6);",
-    " vec3 m=p-vec3(0.,1.08,-.18*(1.-uLogo));m.yz=rot(-.35*(1.-uLogo))*m.yz;",
-    " float d=sdEll(m,vec3(.78,1.02*pulse,.86));",
-    " d=smin(d,length(p-vec3(0.,.12,0.))-.6,.35);",
+    " vec3 m=p-vec3(0.,mix(1.08,.96,uLogo),-.18*(1.-uLogo));m.yz=rot(-.35*(1.-uLogo))*m.yz;",
+    " float d=sdEll(m,mix(vec3(.78,1.02*pulse,.86),vec3(.56,.92,.6),uLogo));",
+    " d=smin(d,length(p-vec3(0.,.12,0.))-mix(.6,.4,uLogo),.35);",
     " gId=0.;float tt=tentacles(p);gW=clamp((d-tt)/.2+.5,0.,1.);",
     " float body=smin(d,tt,.32);",
     " vec3 e=vec3(abs(p.x),p.y,p.z)-vec3(.42,.36,.43);",
@@ -127,41 +127,50 @@
   var loc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
   var UP = gl.getUniformLocation(prog, "uP"), UB = gl.getUniformLocation(prog, "uB");
-  var P = new Float32Array(72 * 4), B = new Float32Array(8 * 4);
-  // The tentacles' centre lines in the octopus's own space (y up, +z toward the viewer):
+  var P = new Float32Array(136 * 4), B = new Float32Array(8 * 4);
+  // The tentacles' centre lines in the octopus's own space (y up, +z toward the viewer), 16 segments each:
   // each leaves the body outward and down, then curls up toward its tip, with a travelling wave.
-  // logo (0..1) blends them into the pose of the Octopus mark: seen from the front, the two outer
-  // tentacles reach sideways and curl up, the other six fan downward with their tips turned out.
+  // logo (0..1) blends them into the pose of the Octopus mark, measured from octopus-mark.png: seen from the front,
+  // the outer pair reaches out almost level and curls into a hook only near its end, the other six fan downward,
+  // thin, with pointed tips turned slightly out.
+  var N = 16;
   var LOGO = { 0: [1, 3], 7: [1, 2], 6: [1, 1], 1: [1, 0], 3: [-1, 3], 4: [-1, 2], 5: [-1, 1], 2: [-1, 0] };
-  var LOGO_ANGLE = [0.12, 0.5, 0.95, 1.5], LOGO_CURL = [0.75, 0.8, 1.0, 3.5], LOGO_LEN = [2.6, 2.75, 2.95, 3.0], LOGO_Z = [0.22, -0.14, 0.12, -0.04];
+  var LOGO_ANGLE = [0.12, 0.52, 1.0, 1.42];   // start, from straight down toward the outside
+  var LOGO_CURL = [0.8, 0.85, 1.05, 4.5];    // total turn toward the tip
+  var LOGO_POW = [2.4, 2.2, 2, 2.6];          // how late the turn comes (the hook is at the end)
+  var LOGO_LEN = [2.35, 2.5, 2.65, 3.6], LOGO_Z = [0.16, -0.1, 0.08, -0.03], LOGO_W = [0.15, 0.15, 0.15, 0.13];
+  // segments get shorter toward the tip, where the curve is tightest, so the hook stays round
+  function arc(x) { return x * (1.6 - 0.6 * x); }
   function tentacles(t, open, logo) {
     for (var i = 0; i < 8; i++) {
       var a = i * Math.PI / 4 + Math.PI / 8, ph = i * 1.37;
       var ox = Math.cos(a), oz = Math.sin(a), sx = -oz, sz = ox;
       var x = ox * 0.3, y = -0.05, z = oz * 0.3;
       var pitch = -0.75 + 0.12 * Math.sin(t * 0.9 + ph), yaw = 0;
-      var L = 2.75 + 0.25 * Math.sin(ph * 2.1), l = L / 8;
+      var L = 2.75 + 0.25 * Math.sin(ph * 2.1), l = L / N;
       var curl = (0.62 - 0.36 * open) + 0.05 * Math.sin(t * 0.7 + ph);
       var sg = LOGO[i][0], kk = LOGO[i][1];
-      var gx = sg * (0.1 + 0.09 * kk), gy = -0.05, gz = LOGO_Z[kk], ga = LOGO_ANGLE[kk], gl8 = LOGO_LEN[kk] / 8;
-      for (var j = 0; j <= 8; j++) {
-        var s = j / 8, k = (i * 9 + j) * 4, w = logo;
+      var gx = sg * (0.07 + 0.06 * kk), gy = -0.12, gz = LOGO_Z[kk], ga = LOGO_ANGLE[kk], gseg = LOGO_LEN[kk] / N;
+      for (var j = 0; j <= N; j++) {
+        var s = j / N, k = (i * (N + 1) + j) * 4, w = logo;
         P[k] = x + (gx - x) * w; P[k + 1] = y + (gy - y) * w; P[k + 2] = z + (gz - z) * w;
-        P[k + 3] = 0.27 * Math.pow(1 - s, 0.85) + 0.022;
-        pitch += 0.05 + curl * s * 0.95 + 0.22 * Math.sin(t * 1.8 - j * 0.75 + ph) * (0.3 + s);
-        yaw += 0.16 * Math.sin(t * 1.1 + ph - j * 0.5) * s;
+        var u0 = arc(s), u1 = arc(Math.min(1, (j + 1) / N));
+        var rLive = 0.27 * Math.pow(1 - s, 0.85) + 0.022, rLogo = LOGO_W[kk] * Math.pow(1 - u0, 1.1) + 0.01;
+        P[k + 3] = rLive + (rLogo - rLive) * w;
+        pitch += (0.05 + curl * s * 0.95) * 0.5 + 0.11 * Math.sin(t * 1.8 - j * 0.375 + ph) * (0.3 + s);
+        yaw += 0.08 * Math.sin(t * 1.1 + ph - j * 0.25) * s;
         var cp = Math.cos(pitch), dxh = Math.cos(yaw), dsh = Math.sin(yaw);
         x += (ox * dxh + sx * dsh) * cp * l; z += (oz * dxh + sz * dsh) * cp * l; y += Math.sin(pitch) * l;
         // the mark's pose, drawn in the front plane; it still breathes a little
-        ga += LOGO_CURL[kk] * s / 3.5 + 0.03 * Math.sin(t * 1.4 - j * 0.6 + ph) * s;
-        gx += sg * Math.sin(ga) * gl8; gy -= Math.cos(ga) * gl8;
+        var um = (u0 + u1) / 2, th = ga + LOGO_CURL[kk] * Math.pow(um, LOGO_POW[kk]) + 0.05 * Math.sin(t * 1.4 - um * 5 + ph) * um;
+        gx += sg * Math.sin(th) * gseg * N * (u1 - u0); gy -= Math.cos(th) * gseg * N * (u1 - u0);
       }
       var cx = 0, cy = 0, cz = 0, m, q;
-      for (m = 0; m <= 8; m++) { q = (i * 9 + m) * 4; cx += P[q]; cy += P[q + 1]; cz += P[q + 2]; }
-      cx /= 9; cy /= 9; cz /= 9;
+      for (m = 0; m <= N; m++) { q = (i * (N + 1) + m) * 4; cx += P[q]; cy += P[q + 1]; cz += P[q + 2]; }
+      cx /= N + 1; cy /= N + 1; cz /= N + 1;
       var r = 0;
-      for (m = 0; m <= 8; m++) {
-        q = (i * 9 + m) * 4; var dx = P[q] - cx, dy = P[q + 1] - cy, dz = P[q + 2] - cz;
+      for (m = 0; m <= N; m++) {
+        q = (i * (N + 1) + m) * 4; var dx = P[q] - cx, dy = P[q + 1] - cy, dz = P[q + 2] - cz;
         r = Math.max(r, Math.sqrt(dx * dx + dy * dy + dz * dz) + P[q + 3]);
       }
       B[i * 4] = cx; B[i * 4 + 1] = cy; B[i * 4 + 2] = cz; B[i * 4 + 3] = r;
