@@ -15,12 +15,7 @@
       ["hd-6-plan-site", "#fff", "Site plan", "The twisting tower over the podium, with the pool and the planting."],
       ["revit-4-3d", "#d9d9d9", "The 3D model inside Revit", "43 levels, 362 walls and 62 floors, and Octopus reads all of it."]
     ]},
-    { name: "In Revit", items: [
-      ["1-intelligence-doors-L4", "#d9d9d9", "It understands your project", "Asked about the doors on Level 4, it opened the plan and selected all 29 in Revit."],
-      ["2a-preview-approval", "#000", "Nothing changes until you approve", "A preview before it acts: 29 tags to add, 0 modified, 0 deleted. You press Apply or Cancel."],
-      ["2b-applied-tags", "#d9d9d9", "Done in a single undo step", "The tags are on the plan, and the chat records what really changed."],
-      ["3a-my-skills", "#000", "It learns from you", "Work that succeeded is saved as a skill you can run again with one click, in any project."],
-      ["3b-ribbon-tool", "#d9d9d9", "Your skill becomes a ribbon tool", "“Tag doors” on the Octopus tab, with an icon the agent drew."],
+    { name: "Workflows", items: [
       ["5-parameters-in-excel", "#000", "Your parameters, in Excel and back", "381 doors and walls of the tower: edit in Excel, and only what you changed is written, after a preview, in one undo."],
       ["6-dynamo-to-skills", "#000", "Your Dynamo graphs become Octopus skills", "Octopus reads the graph, its inputs and nodes; your AI app writes the skill, and you review it before it is trusted."],
       ["4-external-agents-cli", "#000", "Works with Claude Code and Codex", "From the command line, external AI agents connect to Octopus and read the model open in Revit."]
@@ -29,8 +24,7 @@
       ["octopus-project-brain", "#1c1e1f", "The project brain", "Every point is something Octopus knows about your project: floors, rooms, elements, notes and changes.", 1],
       ["octopus-project-brain-network", "#1c1e1f", "The knowledge network", "Rules, sources, rooms and floors, and every thread a link Octopus knows between them.", 1],
       ["octopus-project-brain-3d", "#1c1e1f", "The project brain in 3D", "The same knowledge in three dimensions; click any cell to see where it came from.", 1],
-      ["project-brain-map-tower", "#000", "The brain of the tower project", "What Octopus already knows about this model, and what still waits to be filled."],
-      ["project-brain-resources", "#000", "What Octopus reads, keeps and gives", "The model, chat, files, Excel and DWG go in; exact answers, rooms, sheets and your own skills come out."]
+      ["project-brain-map-tower", "#000", "The brain of the tower project", "What Octopus already knows about this model, and what still waits to be filled."]
     ]}
   ];
   var BASE = "gallery/";
