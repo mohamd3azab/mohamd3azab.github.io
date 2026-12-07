@@ -70,6 +70,43 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
 .oc-data li::after{content:"";position:absolute;left:26px;top:31px;width:10px;height:10px;border-radius:50%;border:1px solid var(--cyan);box-shadow:0 0 10px rgba(92,200,255,.6)}
 .oc-data a{border-bottom:1px solid rgba(255,255,255,.5)}
 
+/* gallery: real screenshots on one stage, a rail of thumbnails, a full-screen view (gallery.js) */
+.oc-gal-lead{max-width:760px;margin:-26px 0 40px;color:var(--muted);font-size:17px;line-height:1.65}
+.oc-gal{position:relative;border-radius:28px;padding:18px;background:linear-gradient(160deg,rgba(22,25,32,.82),rgba(6,7,10,.8) 60%);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 40px 110px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.oc-gal-tabs{display:flex;gap:4px;padding:5px;margin:0 0 18px;width:max-content;max-width:100%;overflow-x:auto;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);scrollbar-width:none}
+.oc-gal-tabs button{flex:0 0 auto;padding:10px 18px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s,color .3s}
+.oc-gal-tabs button small{margin-left:6px;font-size:11px;opacity:.55;font-weight:600}
+.oc-gal-tabs button:hover{color:#fff}
+.oc-gal-tabs button[aria-selected="true"]{background:#f1f1f4;color:#030304;box-shadow:0 0 24px rgba(92,200,255,.25)}
+.oc-gal-stage{position:relative;margin:0;aspect-ratio:16/10;width:100%;max-height:max(320px,calc(100dvh - 330px));border-radius:18px;overflow:hidden;background:#07080b;border:1px solid rgba(255,255,255,.08);transition:background .6s}
+.oc-gal-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:clamp(10px,2.2vw,30px);border:0;background:none;cursor:zoom-in}
+.oc-gal-img{display:block;width:100%;height:100%;object-fit:contain;transition:opacity .45s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.oc-gal-img.fade{opacity:0;transform:scale(.985)}
+.oc-gal-arrow,.oc-lb-arrow{position:absolute;top:50%;z-index:2;width:46px;height:46px;margin-top:-23px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(3,3,6,.6);color:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.8;transition:opacity .25s,border-color .25s,transform .25s}
+.oc-gal-arrow:hover,.oc-lb-arrow:hover{opacity:1;border-color:var(--cyan);transform:scale(1.06)}
+.oc-gal-prev,.oc-lb-prev{left:14px}.oc-gal-next,.oc-lb-next{right:14px}
+.oc-gal-cap,.oc-lb-cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:baseline}
+.oc-gal-cap{padding:22px 8px 4px}
+.oc-gal-title,.oc-lb-title{grid-column:1;margin:0;font-family:"Manrope",sans-serif;font-size:clamp(19px,1.8vw,24px);font-weight:700;letter-spacing:-.02em;line-height:1.25;color:#fff}
+.oc-gal-line,.oc-lb-line{grid-column:1;margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+.oc-gal-count,.oc-lb-count{grid-column:2;grid-row:1;font-family:"Manrope",sans-serif;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-gal-sample{display:inline-block;vertical-align:3px;margin-left:8px;padding:3px 9px;border:1px solid rgba(92,200,255,.55);border-radius:999px;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.oc-gal-rail{display:flex;gap:10px;overflow-x:auto;padding:20px 8px 8px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.oc-gal-thumb{flex:0 0 auto;width:132px;aspect-ratio:3/2;padding:0;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0b0c10;opacity:.5;cursor:pointer;scroll-snap-align:start;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.oc-gal-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.oc-gal-thumb:hover{opacity:.85}
+.oc-gal-thumb.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 20px rgba(92,200,255,.35)}
+.oc-lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#030304;color:#fff;overflow:hidden}
+.oc-lb[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.oc-lb::backdrop{background:rgba(0,0,0,.7)}
+.oc-lb-frame{display:grid;place-items:center;min-height:0;padding:72px 84px 10px}
+.oc-lb-frame img{max-width:100%;max-height:calc(100dvh - 200px);object-fit:contain;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.oc-lb-frame img{padding:clamp(6px,1.2vw,16px)}
+.oc-lb-cap{width:min(100% - 168px,1100px);margin:0 auto;padding:12px 0 28px}
+.oc-lb-close{position:absolute;top:20px;right:20px;z-index:2;padding:11px 18px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(3,3,6,.6);color:#fff;font:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.oc-lb-close:hover{border-color:var(--cyan)}
+html:has(.oc-lb[open]){overflow:hidden}
+
 .oc-space .contact{background:linear-gradient(180deg,rgba(3,3,4,0),rgba(3,3,4,.85) 30%);color:#fff}
 .oc-space .contact h2{text-shadow:none;background:linear-gradient(180deg,#ffffff 30%,#8a96a6);-webkit-background-clip:text;background-clip:text;color:transparent}
 
@@ -103,9 +140,9 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
 @keyframes oc-float{0%,100%{transform:translateY(-3%)}50%{transform:translateY(3%)}}
 @keyframes oc-spin{to{transform:rotateX(74deg) rotateY(var(--ry)) rotateZ(360deg)}}
 @keyframes oc-blink{0%,100%{opacity:1}50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.oc-title,.oc-btn.primary::after,.oc-mark,.oc-ring,.oc-tag i{animation:none}.oc-rise{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.oc-title,.oc-btn.primary::after,.oc-mark,.oc-ring,.oc-tag i{animation:none}.oc-rise{opacity:1;transform:none}.oc-gal-img{transition:none}}
 @media (max-width:1000px){.oc-grid{grid-template-columns:minmax(0,1fr)}.oc-orbit{order:-1;width:min(78vw,380px)}.oc-hero{min-height:0;padding:20px 0 80px}.oc-cards,.oc-steps,.oc-cards.oc-six{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.oc-cards,.oc-steps,.oc-data,.oc-cards.oc-six{grid-template-columns:1fr}.oc-section{padding:72px 0}.oc-btn{width:100%;justify-content:center}.oc-lead{font-size:16px}}
+@media (max-width:600px){.oc-cards,.oc-steps,.oc-data,.oc-cards.oc-six{grid-template-columns:1fr}.oc-section{padding:72px 0}.oc-btn{width:100%;justify-content:center}.oc-lead{font-size:16px}.oc-gal{padding:10px;border-radius:22px}.oc-gal-stage{aspect-ratio:4/3;border-radius:14px}.oc-gal-arrow{width:38px;height:38px;margin-top:-19px;font-size:15px}.oc-gal-prev{left:8px}.oc-gal-next{right:8px}.oc-gal-cap{padding:16px 6px 2px}.oc-gal-thumb{width:96px}.oc-gal-tabs{width:100%}.oc-gal-tabs button{flex:1 1 0;padding:9px 6px;font-size:13px}.oc-gal-tabs button small{display:none}.oc-lb-frame{padding:66px 10px 8px}.oc-lb-cap{width:calc(100% - 32px)}.oc-lb-arrow{top:auto;bottom:18px;margin:0}.oc-lb-prev{left:auto;right:72px}.oc-lb-next{right:16px}.oc-lb-cap{padding-bottom:78px}}
 </style></head><body class="oc-space"><canvas id="oc-gl" aria-hidden="true"></canvas><canvas id="oc-space" aria-hidden="true"></canvas><div class="oc-intro" id="oc-intro"><div class="oc-intro-word" aria-hidden="true"><span>O</span><span>C</span><span>T</span><span>O</span><span>P</span><span>U</span><span>S</span></div><p class="oc-intro-sub" aria-hidden="true">The Model Brain for Revit</p><button type="button" class="oc-intro-skip" id="oc-intro-skip">Skip intro</button></div><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="wrap topinner"><a class="brand" href="/" aria-label="Mohammad Azab homepage"><img class="brand-icon" src="/favicon-v6.svg?v=7" alt="" width="34" height="34"><span><span class="brand-word">MOHAMMAD AZAB</span><span class="brand-sub">Architect / Amman</span></span></a><button class="menu-button" type="button" aria-controls="nav" aria-expanded="false">Menu +</button><nav class="navlinks" id="nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#practice">Practice</a><a href="/octopus/" aria-current="page">Octopus</a><a href="/#about">About</a><a href="#contact">Contact ↗</a></nav></div></header>
 <main id="main">
 <section class="oc-hero"><div class="wrap oc-grid"><div class="oc-copy">
@@ -127,6 +164,14 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
 <div class="oc-glass oc-rise" data-tilt><span class="oc-num">06</span><h3>Controlled Execution</h3><p>Use AI and test your tools on your real working model. Code is checked before it runs, and Scope Guard compares what changed in the model with what you asked for. Preview what will be added, changed or deleted. Cancel reverts the operation, Apply keeps it as one Undo step, and Save and Sync stay your decisions.</p></div>
 </div>
 <div class="oc-glass oc-note oc-rise"><strong>For example:</strong> teach Octopus once how your office prepares the sheets for each floor. On the next project, run the same skill and choose from the levels and views in the new model. On ACC you test your tools on the working model itself, without detaching it, for the supported operations.</div>
+</div></section>
+
+<section class="oc-section" id="see-it"><div class="wrap"><div class="eyebrow">See it at work</div><h2>Real models. <em>Real Revit.</em></h2>
+<p class="oc-gal-lead">Screens from a real project: a 43-storey tower built in Revit with the Octopus agent, the work Octopus does inside it, and the brain it keeps about the model.</p>
+<div class="oc-gal oc-rise" id="oc-gal"><div class="oc-gal-tabs" role="tablist" aria-label="Gallery"></div>
+<figure class="oc-gal-stage" style="background:#fff" aria-roledescription="carousel"><button type="button" class="oc-gal-open" aria-label="View full screen"><img class="oc-gal-img" src="gallery/hd-1-hero.webp" alt="A 43-storey tower, built entirely in Revit with Octopus Agent" width="2000" height="1500" decoding="async"></button><button type="button" class="oc-gal-arrow oc-gal-prev" aria-label="Previous picture">&#8592;</button><button type="button" class="oc-gal-arrow oc-gal-next" aria-label="Next picture">&#8594;</button></figure>
+<div class="oc-gal-cap" aria-live="polite"><p class="oc-gal-title">A 43-storey tower, built entirely in Revit with Octopus Agent</p><span class="oc-gal-count">01 / 07</span><p class="oc-gal-line">151 m to the roof: walls, floors, curtain walls and balconies, all real, editable Revit elements.</p></div>
+<div class="oc-gal-rail" aria-label="Pictures"></div></div>
 </div></section>
 
 <section class="oc-section"><div class="wrap"><div class="eyebrow">The idea</div><h2>Knowledge that grows <em>with every project.</em></h2>
@@ -155,6 +200,7 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
 <p class="oc-small" style="margin-top:34px">Autodesk and Revit are trademarks of Autodesk, Inc. Octopus is an independent product and is not made or endorsed by Autodesk.</p>
 </div></section>
 </main>
+<dialog class="oc-lb" id="oc-lb" aria-label="Picture"><button type="button" class="oc-lb-close">Close</button><div class="oc-lb-frame"><img alt=""></div><button type="button" class="oc-lb-arrow oc-lb-prev" aria-label="Previous picture">&#8592;</button><button type="button" class="oc-lb-arrow oc-lb-next" aria-label="Next picture">&#8594;</button><div class="oc-lb-cap"><p class="oc-lb-title"></p><span class="oc-lb-count"></span><p class="oc-lb-line"></p></div></dialog>
 <dialog class="oc-soon" id="oc-soon" aria-labelledby="oc-soon-title"><h2 id="oc-soon-title">SOON</h2><button type="button" id="oc-soon-close">Close</button></dialog>
 <section class="contact" id="contact"><div class="wrap"><div class="eyebrow">Contact</div><h2>LET'S<br>CONNECT.</h2><div class="contact-layout"><div><div class="eyebrow" style="margin-bottom:15px">Octopus access codes / Feedback</div><a href="mailto:hello@mohamdazab.com?subject=Octopus">hello@mohamdazab.com ↗</a></div><div><div class="eyebrow" style="margin-bottom:15px">Elsewhere</div><div class="socials"><a href="https://www.linkedin.com/in/mohamd-3azab/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/mohamd3azab" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.behance.net/gallery/257954017/Architecture-Portfolio-Selected-Works-20222026" target="_blank" rel="noopener noreferrer">Behance ↗</a></div></div></div><footer class="foot"><span>© 2026 Mohammad Azab</span><span class="arabic" lang="ar" dir="rtl">محمد العزب · معماري</span><a href="/">Home ↑</a></footer></div></section><script>
 (function(){
@@ -168,4 +214,4 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
  button.addEventListener("click",function(){if(latest)location.href=latest.Installer;else soon.showModal()});
  document.getElementById("oc-soon-close").addEventListener("click",function(){soon.close()});
 })();
-</script><script src="octopus3d.js?v=12" defer></script><script src="space.js?v=2" defer></script><script src="/site.js?v=2" defer></script></body></html>
+</script><script src="octopus3d.js?v=12" defer></script><script src="space.js?v=2" defer></script><script src="gallery.js?v=1" defer></script><script src="/site.js?v=2" defer></script></body></html>
