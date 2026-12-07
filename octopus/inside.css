@@ -258,3 +258,76 @@ button.ins-btn:hover svg{stroke:var(--bl)}
 .ins-pv{width:94%}
 .ins-tbl div{grid-template-columns:62px 1fr 64px}.ins-tbl div span:nth-child(2){display:none}
 }
+
+/* How it connects (sections.js draws the curves) */
+.net{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:0 clamp(40px,7vw,120px);align-items:center}
+.net-curves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.net-curves .nc-base{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1.2;transition:stroke .3s,stroke-width .3s}
+.net-curves .nc-pulse{fill:none;stroke:#5cc8ff;stroke-width:2;stroke-linecap:round;stroke-dasharray:18 420;stroke-dashoffset:438;opacity:.75;filter:drop-shadow(0 0 4px rgba(92,200,255,.9));animation:nc-run 3s linear infinite}
+.net-curves g.hover .nc-base{stroke:rgba(92,200,255,.45)}
+.net-curves g.on .nc-base{stroke:#5cc8ff;stroke-width:2}
+.net-curves g.on .nc-pulse{opacity:1;stroke-width:3}
+@keyframes nc-run{to{stroke-dashoffset:0}}
+.net-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.net-h{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--cyan);margin-bottom:4px}
+.net-out .net-h{text-align:right}
+.net-node{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(160deg,rgba(22,25,32,.85),rgba(6,7,10,.82));border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .25s,transform .25s,box-shadow .25s}
+.net-node:hover{border-color:rgba(92,200,255,.45);transform:translateX(3px)}
+.net-out .net-node:hover{transform:translateX(-3px)}
+.net-node.on{border-color:#5cc8ff;box-shadow:0 0 0 1px #5cc8ff,0 0 30px rgba(92,200,255,.25)}
+.net-node i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(92,200,255,.1);flex:none}
+.net-node svg,.lib-ico svg{width:17px;height:17px;fill:none;stroke:#9fdcff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.net-node b{display:block;font-size:15px;letter-spacing:-.01em}
+.net-node small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:1px}
+.net-mid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px}
+.net-core{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;padding:28px 24px 24px;border-radius:26px;background:radial-gradient(circle at 50% 0%,rgba(92,200,255,.18),rgba(10,12,18,.92) 60%);border:1px solid rgba(92,200,255,.35);box-shadow:0 0 80px rgba(92,200,255,.15),inset 0 1px 0 rgba(255,255,255,.15)}
+.net-core img{width:64px;height:64px;filter:invert(1) drop-shadow(0 0 16px rgba(92,200,255,.7));animation:oc-float 7s ease-in-out infinite}
+.net-core strong{font-family:"Manrope",sans-serif;font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.net-core>span{color:var(--muted);font-size:13px}
+.net-core ol{list-style:none;counter-reset:s;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;width:100%}
+.net-core li{counter-increment:s;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13.5px;text-align:left}
+.net-core li::before{content:counter(s);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f1f1f4;color:#030304;font-size:11px;font-weight:800;flex:none}
+.net-detail{width:100%;min-height:96px;padding:16px 18px;border-radius:16px;background:rgba(6,7,10,.8);border:1px solid rgba(255,255,255,.1);color:var(--muted);font-size:14px;line-height:1.6}
+.net-detail b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
+.net-detail.pop{animation:ins-up .35s cubic-bezier(.2,.8,.2,1)}
+
+/* the skill library */
+.lib{padding:22px 0 18px}
+.lib-lane{padding:0 0 14px}
+.lib-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 26px 10px}
+.lib-h span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--cyan)}
+.lib-h small{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.lib-rail{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lib-track{display:flex;gap:10px;width:max-content;padding:4px 0;animation:lib-run 70s linear infinite}
+.lib-lane.mine .lib-track{animation-duration:38s;animation-direction:reverse}
+.lib-lane.team .lib-track{animation-duration:44s}
+.lib-rail:hover .lib-track,.lib-rail:focus-within .lib-track{animation-play-state:paused}
+@keyframes lib-run{to{transform:translateX(-50%)}}
+.lib-chip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 9px;border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .2s,background .2s}
+.lib-chip:hover{border-color:rgba(92,200,255,.5);background:rgba(92,200,255,.06)}
+.lib-chip.on{border-color:#5cc8ff;background:rgba(92,200,255,.12)}
+.lib-chip i{font-style:normal;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.lib-chip em{width:7px;height:7px;border-radius:50%;margin-left:2px}
+.lib-chip em.verified{background:#7ee2a8}.lib-chip em.local{background:#c9cdd3}.lib-chip em.unverified{background:#ff7b72}
+.lib-card{margin:6px 26px 0;padding:16px 18px;border-radius:16px;background:rgba(6,7,10,.7);border:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.lib-card b{color:#fff;font-size:16px}
+.lib-card p{flex-basis:100%;margin:0;color:var(--muted);line-height:1.6}
+.lib-card small{flex-basis:100%;color:#7d8590;font-size:12px}
+.lib-card .lib-k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07)}
+.lib-card .trust{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid}
+.lib-card .trust.verified{color:#7ee2a8;border-color:rgba(126,226,168,.4)}.lib-card .trust.local{color:#c9cdd3;border-color:rgba(255,255,255,.25)}.lib-card .trust.unverified{color:#ff7b72;border-color:rgba(255,123,114,.4)}
+.lib-card.pop{animation:ins-up .35s cubic-bezier(.2,.8,.2,1)}
+.lib-why{grid-template-columns:repeat(3,1fr);margin-top:20px}
+.lib-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(92,200,255,.1);border:1px solid rgba(92,200,255,.25)}
+.lib-ico svg{width:20px;height:20px}
+
+@media (max-width:1000px){
+.net{grid-template-columns:minmax(0,1fr);gap:18px}
+.net-curves{display:none}
+.net-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.net-h{grid-column:1/-1}.net-out .net-h{text-align:left}
+.net-mid{order:0}.net-in{order:-1}
+.lib-why{grid-template-columns:1fr}
+}
+@media (max-width:600px){.net-col{grid-template-columns:1fr}.net-node small{display:none}.lib-h,.lib-card{margin-left:0;margin-right:0;padding-left:18px;padding-right:18px}.lib-card{margin:6px 14px 0}.lib-chip{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.net-curves .nc-pulse{animation-duration:9s}.lib-track{animation-duration:140s}.lib-lane.mine .lib-track{animation-duration:80s}.lib-lane.team .lib-track{animation-duration:90s}}
