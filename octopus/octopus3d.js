@@ -12,8 +12,15 @@
   try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
   if (!gl) return noGL();
 
+  // Phones and tablets get a lighter scene: fewer march steps, half the tentacle segments, fewer nebula and star
+  // layers, about 0.2 million pixels drawn and 30 frames a second. The full scene made phones hang.
+  var lite = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || Math.min(window.innerWidth, window.innerHeight) < 600;
+  var DEFS = lite
+    ? "#define MARCH 64\n#define MARCH_LO 40.\n#define MARCH_VAR 24.\n#define SEG 8\n#define STRIDE 2\n#define OCT 3\n#define OCT_LO 2.\n#define OCT_VAR 1.\n#define STARL 2\n"
+    : "#define MARCH 110\n#define MARCH_LO 56.\n#define MARCH_VAR 54.\n#define SEG 16\n#define STRIDE 1\n#define OCT 5\n#define OCT_LO 3.\n#define OCT_VAR 2.\n#define STARL 3\n";
+
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
-  var FS = [
+  var FS = DEFS + [
     "precision highp float;",
     "uniform vec2 uRes;uniform float uTime;uniform vec3 uOcto;uniform vec3 uRot;uniform float uOpen;",
     "uniform float uWarp;uniform float uFade;uniform vec2 uCam;uniform float uDim;uniform float uScroll;uniform float uLogo;uniform float uQ;",
@@ -21,7 +28,7 @@
     "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
-    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){if(float(i)>=3.+2.*uQ)break;v+=a*noise(p);p=rot(.6)*p*2.03+3.1;a*=.5;}return v;}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<OCT;i++){if(float(i)>=OCT_LO+OCT_VAR*uQ)break;v+=a*noise(p);p=rot(.6)*p*2.03+3.1;a*=.5;}return v;}",
     "float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}",
     "float sdEll(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}",
     // the page's colours: white, black and one luminous blue (never violet, pink, gold or yellow)
@@ -32,10 +39,10 @@
     "float tentacles(vec3 p){float d=1e3;",
     " for(int i=0;i<8;i++){vec4 b=uB[i];float bd=length(p-b.xyz)-b.w;",
     "  if(bd>.35){d=min(d,bd);continue;}",
-    "  for(int j=0;j<16;j++){vec4 A=uP[i*17+j];vec4 B=uP[i*17+j+1];",
+    "  for(int j=0;j<SEG;j++){vec4 A=uP[i*17+j*STRIDE];vec4 B=uP[i*17+j*STRIDE+STRIDE];",
     "   vec3 pa=p-A.xyz,ba=B.xyz-A.xyz;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);",
     "   float dd=length(pa-ba*h)-mix(A.w,B.w,h);",
-    "   if(dd<d){d=dd;gId=(float(j)+h)/16.;}}}",
+    "   if(dd<d){d=dd;gId=(float(j)+h)/float(SEG);}}}",
     " return d;}",
     "float mapO(vec3 p,out float mat){",
     " p-=uOcto;p.xz=rot(uRot.x)*p.xz;p.yz=rot(uRot.y)*p.yz;p.xy=rot(uRot.z)*p.xy;",
@@ -53,7 +60,7 @@
     "vec3 normalAt(vec3 p){vec2 k=vec2(1,-1)*.0015;",
     " return normalize(k.xyy*map(p+k.xyy)+k.yyx*map(p+k.yyx)+k.yxy*map(p+k.yxy)+k.xxx*map(p+k.xxx));}",
     "vec3 stars(vec2 uv){vec3 c=vec3(0.);",
-    " for(int k=0;k<3;k++){float fk=float(k);",
+    " for(int k=0;k<STARL;k++){float fk=float(k);",
     "  vec2 g=uv*(7.+fk*6.)+uCam*(.015*(fk+1.))+vec2(0.,uScroll*(.15+fk*.12));",
     "  vec2 id=floor(g);vec2 f=fract(g)-.5;float h=hash(id+fk*17.);",
     "  if(h>.82){vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.7;float d=length(f-o);",
@@ -83,7 +90,7 @@
     " vec3 glow=vec3(0.);",
     " if(h>0.&&uDim>.001){",
     "  float t0=max(-b-sqrt(h),0.),t1=-b+sqrt(h);float t=t0;float hit=0.;float g=0.;float mat=0.;",
-    "  float d=1.;for(int i=0;i<110;i++){if(float(i)>56.+54.*uQ)break;vec3 p=ro+rd*t;d=mapO(p,mat);g+=.014/(1.+d*d*90.);",
+    "  float d=1.;for(int i=0;i<MARCH;i++){if(float(i)>MARCH_LO+MARCH_VAR*uQ)break;vec3 p=ro+rd*t;d=mapO(p,mat);g+=.014/(1.+d*d*90.);",
     "   if(d<.0015*t){hit=1.;break;}t+=d;if(t>t1)break;}",
     // a grazing ray can run out of steps right at the skin: count it as a hit, not as glow
     "  if(hit<.5&&d<.04&&t<t1)hit=1.;",
@@ -190,13 +197,22 @@
   var intro = document.getElementById("oc-intro");
   // Drawing size per CSS pixel: follows the screen's pixel density (up to 2), never below one CSS pixel, so phones
   // stay sharp. A slow device first loses scene detail (uQ: march steps, nebula layers), and only then sharpness.
-  var PR = Math.min(window.devicePixelRatio || 1, 2), FLOOR = 1;
-  var W = 0, H = 0, scale = Math.max(FLOOR, PR * 0.75), quality = 1;
+  // The lite scene draws about LITE_PX pixels whatever the screen, and may go below one per CSS pixel: the nebula
+  // is soft anyway, and a phone stays smooth.
+  var PR = Math.min(window.devicePixelRatio || 1, 2), LITE_PX = 200000;
+  var W = window.innerWidth, H = window.innerHeight;
+  var FLOOR = lite ? 0.4 : 1;
+  var scale = lite ? Math.max(FLOOR, Math.min(PR, Math.sqrt(LITE_PX / Math.max(1, W * H)))) : Math.max(FLOOR, PR * 0.75);
+  var TOP = lite ? scale : PR, quality = lite ? 0.5 : 1;
+  var FRAME = lite ? 1000 / 30 : 1000 / 60; // the frame interval aimed at
   var mx = 0, my = 0, camX = 0, camY = 0;
   var lastScroll = window.scrollY, scrollWarp = 0;
   var pos = null; // smoothed screen target {x, y, s, dim}
 
-  function resize() {
+  function resize(force) {
+    // On a phone the address bar shows and hides while scrolling, changing only the height a little:
+    // keep the canvas then, instead of reallocating it on every scroll.
+    if (force !== true && lite && canvas.width > 2 && window.innerWidth === W && Math.abs(window.innerHeight - H) < 160) return;
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.max(2, Math.round(W * scale)); canvas.height = Math.max(2, Math.round(H * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -222,7 +238,8 @@
   }
 
   // ---------- intro ----------
-  var INTRO_END = 5.4, introStart = -1, introSkip = false, introDone = !intro || still;
+  // The script at the top of the page decides whether the intro plays (not on phones, not for search engines).
+  var INTRO_END = 5.4, introStart = -1, introSkip = false, introDone = !intro || still || !root.classList.contains("oc-intro-on");
   if (!introDone) {
     var skip = function () { if (!introDone) introSkip = true; };
     var skipBtn = document.getElementById("oc-intro-skip");
@@ -241,16 +258,18 @@
   var startTime = performance.now(), frames = 0, acc = 0, lastNow = 0, running = true;
   function draw(now) {
     if (!running) return;
-    var dtm = lastNow ? now - lastNow : 16; lastNow = now;
+    // A fast screen (90 or 120 Hz) asks for frames more often than the scene needs: skip those.
+    if (lastNow && now - lastNow < FRAME - 4) { requestAnimationFrame(draw); return; }
+    var dtm = lastNow ? now - lastNow : FRAME; lastNow = now;
     var t = (now - startTime) / 1000;
-    // adapt resolution to keep the frame rate smooth on weaker graphics
+    // adapt detail, then resolution, to keep the frame rate smooth on weaker graphics
     acc += dtm; frames++;
-    if (frames === 40) {
+    if (frames === (lite ? 12 : 40)) {
       var avg = acc / frames; frames = 0; acc = 0;
       var old = scale;
-      if (avg > 24) { if (quality > 0) quality = Math.max(0, quality - 0.5); else if (scale > FLOOR) scale = Math.max(FLOOR, scale * 0.85); }
-      else if (avg < 15) { if (scale < PR) scale = Math.min(PR, scale * 1.1); else if (quality < 1) quality = Math.min(1, quality + 0.5); }
-      if (old !== scale) resize();
+      if (avg > FRAME * 1.45) { if (quality > 0) quality = Math.max(0, quality - 0.5); else if (scale > FLOOR) scale = Math.max(FLOOR, scale * 0.85); }
+      else if (avg < FRAME * 0.9) { if (scale < TOP) scale = Math.min(TOP, scale * 1.1); else if (quality < 1) quality = Math.min(1, quality + 0.5); }
+      if (old !== scale) resize(true);
     }
     camX += (mx * 160 - camX) * 0.04; camY += (my * 110 - camY) * 0.04;
     var sy = window.scrollY, dy = Math.abs(sy - lastScroll); lastScroll = sy;
@@ -306,6 +325,6 @@
   });
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); running = false; root.classList.remove("oc-gl"); finishIntro(); });
 
-  resize();
+  resize(true);
   requestAnimationFrame(draw);
 })();
