@@ -12,11 +12,11 @@
   try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
   if (!gl) return noGL();
 
-  // Phones and tablets get a lighter scene: fewer march steps, half the tentacle segments, fewer nebula and star
-  // layers, about 0.2 million pixels drawn and 30 frames a second. The full scene made phones hang.
+  // Phones and tablets get a lighter scene: fewer march steps, fewer nebula and star layers and 30 frames a second.
+  // The full scene made phones hang. The octopus keeps all its segments and its sharpness (owner, 2026-12-11).
   var lite = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || Math.min(window.innerWidth, window.innerHeight) < 600;
   var DEFS = lite
-    ? "#define MARCH 64\n#define MARCH_LO 40.\n#define MARCH_VAR 24.\n#define SEG 8\n#define STRIDE 2\n#define OCT 3\n#define OCT_LO 2.\n#define OCT_VAR 1.\n#define STARL 2\n"
+    ? "#define MARCH 72\n#define MARCH_LO 48.\n#define MARCH_VAR 24.\n#define SEG 16\n#define STRIDE 1\n#define OCT 3\n#define OCT_LO 2.\n#define OCT_VAR 1.\n#define STARL 2\n"
     : "#define MARCH 110\n#define MARCH_LO 56.\n#define MARCH_VAR 54.\n#define SEG 16\n#define STRIDE 1\n#define OCT 5\n#define OCT_LO 3.\n#define OCT_VAR 2.\n#define STARL 3\n";
 
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -197,13 +197,11 @@
   var intro = document.getElementById("oc-intro");
   // Drawing size per CSS pixel: follows the screen's pixel density (up to 2), never below one CSS pixel, so phones
   // stay sharp. A slow device first loses scene detail (uQ: march steps, nebula layers), and only then sharpness.
-  // The lite scene draws about LITE_PX pixels whatever the screen, and may go below one per CSS pixel: the nebula
-  // is soft anyway, and a phone stays smooth.
-  var PR = Math.min(window.devicePixelRatio || 1, 2), LITE_PX = 200000;
+  // Never below one drawn pixel per CSS pixel, on phones too, or the octopus looks blurred.
+  var PR = Math.min(window.devicePixelRatio || 1, 2), FLOOR = 1;
   var W = window.innerWidth, H = window.innerHeight;
-  var FLOOR = lite ? 0.4 : 1;
-  var scale = lite ? Math.max(FLOOR, Math.min(PR, Math.sqrt(LITE_PX / Math.max(1, W * H)))) : Math.max(FLOOR, PR * 0.75);
-  var TOP = lite ? scale : PR, quality = lite ? 0.5 : 1;
+  var scale = Math.max(FLOOR, PR * 0.75);
+  var TOP = lite ? scale : PR, quality = 1;
   var FRAME = lite ? 1000 / 30 : 1000 / 60; // the frame interval aimed at
   var mx = 0, my = 0, camX = 0, camY = 0;
   var lastScroll = window.scrollY, scrollWarp = 0;
@@ -238,7 +236,7 @@
   }
 
   // ---------- intro ----------
-  // The script at the top of the page decides whether the intro plays (not on phones, not for search engines).
+  // The script at the top of the page decides whether the intro plays (not for search engines).
   var INTRO_END = 5.4, introStart = -1, introSkip = false, introDone = !intro || still || !root.classList.contains("oc-intro-on");
   if (!introDone) {
     var skip = function () { if (!introDone) introSkip = true; };
