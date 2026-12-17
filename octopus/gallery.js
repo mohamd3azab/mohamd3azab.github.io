@@ -23,8 +23,7 @@
     { name: "Project brain", items: [
       ["octopus-project-brain", "#1c1e1f", "The project brain", "Every point is something Octopus knows about your project: floors, rooms, elements, notes and changes.", 1],
       ["octopus-project-brain-network", "#1c1e1f", "The knowledge network", "Rules, sources, rooms and floors, and every thread a link Octopus knows between them.", 1],
-      ["octopus-project-brain-3d", "#1c1e1f", "The project brain in 3D", "The same knowledge in three dimensions; click any cell to see where it came from.", 1],
-      ["project-brain-map-tower", "#000", "The brain of the tower project", "What Octopus already knows about this model, and what still waits to be filled."]
+      ["octopus-project-brain-3d", "#1c1e1f", "The project brain in 3D", "The same knowledge in three dimensions; click any cell to see where it came from.", 1]
     ]}
   ];
   var BASE = "gallery/";

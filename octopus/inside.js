@@ -184,14 +184,14 @@
   }
   var brain = el("div", "ins-brain",
     '<div class="ins-bt"><span>Octopus — Octopus Demo</span><button type="button" class="ins-close" aria-label="Close the Octopus window">×</button></div>' +
-    '<nav class="ins-bn"><div class="ins-bl"><img src="octopus-mark.png" alt=""><strong>OCTOPUS</strong><small>The Model Brain for Revit</small></div>' +
+    '<nav class="ins-bn"><div class="ins-bl"><img src="octopus-mark.png" alt=""><strong>OCTOPUS</strong><small>Engineering Intelligence &amp; Execution Layer</small></div>' +
     '<h5>WORKSPACE</h5><button type="button" data-p="brain">Project brain</button><button type="button" data-p="skills">Skills &amp; tools</button>' +
     '<h5>REVIEW</h5><button type="button" data-p="rooms">What is in each room</button><h5>PROJECT SETUP</h5><button type="button" data-p="floors">Floors</button></nav>' +
     '<div class="ins-bm">' +
     '<section data-p="brain"><div class="ins-bh"><h4>Project brain</h4><div class="ins-seg"><button type="button" class="on" data-s="res">Resources</button><button type="button" data-s="map">Map</button></div></div>' +
     '<div class="seg-res"><p>What Octopus reads, what it keeps, and what you get from it. Click a part with files.</p>' +
     '<div class="ins-row r-in">' + cards(CARDS_IN) + '</div><div class="ins-bus"></div>' +
-    '<div class="ins-core"><img src="octopus-mark.png" alt=""><div><strong>Octopus<small>The Model Brain for Revit</small></strong><p>Reads the project, keeps what is verified and acts through tested skills.</p>' +
+    '<div class="ins-core"><img src="octopus-mark.png" alt=""><div><strong>Octopus<small>Engineering Intelligence &amp; Execution Layer</small></strong><p>Reads the project, keeps what is verified and acts through tested skills.</p>' +
     "<span>1 Reads the project</span><span>2 Checks with the team’s rules</span><span>3 Acts with preview and one undo</span></div></div>" +
     '<div class="ins-bus"></div><div class="ins-row r-out">' + cards(CARDS_OUT) + '</div><div class="ins-shelf"></div></div>' +
     '<div class="seg-map" hidden><p>Level 4, its rooms, and a dot for each element Octopus linked to a room. Point at a room.</p><svg class="ins-map" viewBox="0 0 640 300"></svg></div></section>' +
