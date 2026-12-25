@@ -93,7 +93,7 @@ body.oc-space{--cyan:#5cc8ff;--paper:#030304;--ink:#f1f1f4;--muted:#9c9ca6;--lin
 .oc-faq a,.oc-note a{border-bottom:1px solid rgba(255,255,255,.5)}
 
 /* gallery: real screenshots on one stage, a rail of thumbnails, a full-screen view (gallery.js) */
-.oc-gal-lead{max-width:760px;margin:-26px 0 40px;color:var(--muted);font-size:17px;line-height:1.65}
+.oc-gal-lead{max-width:760px;margin:-26px 0 40px;color:var(--muted);font-size:17px;line-height:1.65}.oc-data+.oc-gal-lead{margin:28px 0 0}
 .oc-gal{position:relative;border-radius:28px;padding:18px;background:linear-gradient(160deg,rgba(22,25,32,.82),rgba(6,7,10,.8) 60%);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 40px 110px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .oc-gal-tabs{display:flex;gap:4px;padding:5px;margin:0 0 18px;width:max-content;max-width:100%;overflow-x:auto;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);scrollbar-width:none}
 .oc-gal-tabs button{flex:0 0 auto;padding:10px 18px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s,color .3s}
@@ -279,16 +279,20 @@ html:has(.oc-lb[open]){overflow:hidden}
 <p class="oc-small" style="margin-top:34px">Autodesk, Revit, AutoCAD and Dynamo are trademarks of Autodesk, Inc. Rhino and Grasshopper are trademarks of Robert McNeel &amp; Associates. Claude, Codex, Cursor and other names belong to their owners. They are named here only to say what Octopus works with. Octopus is an independent product and is not made or endorsed by any of them.</p>
 </div></section>
 
-<section class="oc-section" id="next"><div class="wrap"><div class="eyebrow">New in 0.9.5</div><h2>In the setup <em>you download today.</em></h2>
-<p class="oc-gal-lead">What this version and 0.9.4 add to Octopus.</p>
+<section class="oc-section" id="next"><div class="wrap"><div class="eyebrow">New in 0.9.6</div><h2>In the setup <em>you download today.</em></h2>
+<p class="oc-gal-lead">What this version adds to Octopus.</p>
 <ul class="oc-data">
-<li class="oc-glass oc-rise"><strong>The Claude app&#x2019;s chat on every computer.</strong> Connect now finds the Claude app under each name it installs with, so its chat uses Octopus&#x2019;s tools, not only Claude Code. If Claude&#x2019;s chat did not see Octopus, update, press Connect again, then quit Claude from its icon by the clock and reopen it.</li>
-<li class="oc-glass oc-rise"><strong>Your profile.</strong> The name and picture you choose, on every computer where you use Octopus: at the top of Octopus Hub and Octopus Flow, and beside your messages in the chat. Everyone can sign in with Google for it, also with an access code that works.</li>
-<li class="oc-glass oc-rise"><strong>Your GitHub account on your profile.</strong> Type a short code on GitHub and your profile shows your GitHub name. Octopus reads only who you are there and keeps no GitHub key. It prepares sharing your skills and work through GitHub.</li>
-<li class="oc-glass oc-rise"><strong>The chat beside the clock, as in Revit.</strong> Attach pictures and text files, type @ to name a sheet or view of the open model, choose how changes are approved and checked, and open your saved commands, corrections and the project&#x2019;s memory from one menu. With Claude Code or Codex, each answer says which model wrote it.</li>
-<li class="oc-glass oc-rise"><strong>Your access in every app.</strong> Claude, Codex and other AI apps use Octopus&#x2019;s tools while your access works, as Revit does. Octopus checks it again every six hours.</li>
+<li class="oc-glass oc-rise"><strong>The project is known without a button.</strong> Octopus reads the open project in small pieces while you work and links each element to its room, also from linked models. Ask what is in a room, or which ducts and pipes pass through it, and any AI you use gets the same answer.</li>
+<li class="oc-glass oc-rise"><strong>Octopus from your phone.</strong> Ask Claude on your phone, and Octopus works on your own computer while it is on: a question about the model, a design with its picture, a file sent back to you. You connect the computer once, in Octopus Hub.</li>
+<li class="oc-glass oc-rise"><strong>A team for each project.</strong> Invite colleagues with a link, see who is on, and ask for a file or a change from your chat. Each person decides what their own computer shares and allows.</li>
+<li class="oc-glass oc-rise"><strong>The project in 3D, with its site.</strong> Rooms, floors and exact shapes from Revit, Rhino and AutoCAD in one scene, with layers you switch in one click. If you want it, add the buildings, streets and terrain around the project.</li>
+<li class="oc-glass oc-rise"><strong>A new Octopus window.</strong> Octopus Flow opens on your projects. Each one has its chats, its 3D scene, its decisions and the work your agents did in it.</li>
+<li class="oc-glass oc-rise"><strong>More like your finished sheets.</strong> Octopus reads sheets you finished, then makes, tags or checks others the same way.</li>
+<li class="oc-glass oc-rise"><strong>Files that are not open.</strong> Bring a 3D file or a drawing into a Revit model, or send Revit elements to Rhino, with the files closed. Octopus works in a hidden copy of the program.</li>
+<li class="oc-glass oc-rise"><strong>What must be done again.</strong> Octopus follows what was made from what across the programs. After a change it says what is out of date and makes it again in one request.</li>
+<li class="oc-glass oc-rise"><strong>Drawing from a reference picture in Rhino.</strong> The agent keeps one drawing session open, compares its model with your picture from the same camera, and shapes smooth forms by moving a few named points.</li>
 </ul>
-<p class="oc-gal-lead">Still here: Sign in with Google, families the AI can rework and every request timed (0.9.3); Octopus Flow and Octopus Hub, the marketplace, the project in 3D, other programs through MCP, work in the background and one folder for each project (0.9.2).</p></div></section>
+<p class="oc-gal-lead">Still here: your profile, the GitHub link and the chat beside the clock (0.9.4 and 0.9.5); Sign in with Google, families the AI can rework and every request timed (0.9.3); Octopus Flow and Octopus Hub, the marketplace, other programs through MCP and one folder for each project (0.9.2).</p></div></section>
 
 <section class="oc-section" id="questions"><div class="wrap"><div class="eyebrow">Questions</div><h2>Before you <em>install.</em></h2>
 <div class="oc-faq">
