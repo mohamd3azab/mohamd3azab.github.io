@@ -1,4 +1,4 @@
-/* "Try it here": Revit with the Octopus Agent docked, drawn in HTML. Everything in the window can be clicked: rooms,
+/* The Revit window of "Go inside each program" (windows.js shows it), with a chat beside it, drawn in HTML. Everything in the window can be clicked: rooms,
    chat suggestions, the message box, the Octopus ribbon tab, the preview's Apply and Cancel, and the Octopus window.
    The plan and its numbers are a sample; the steps and the words follow Octopus's own (see the note under it). */
 (function () {
@@ -71,7 +71,7 @@
     '<div class="ins-tabs"><span class="file">File</span><button type="button" class="tab-arch on">Architecture</button><span>Structure</span><span>Systems</span><span>Insert</span><span>Annotate</span><span>View</span><span>Manage</span><button type="button" class="tab-oct">Octopus</button></div>' +
     '<div class="ins-ribbon"><div class="ins-rp rp-arch"></div><div class="ins-rp rp-oct" hidden></div></div>' +
     '<div class="ins-body"><aside class="ins-props"></aside><div class="ins-view"><div class="ins-vt"><button type="button" class="vt-plan on">Level 4</button><button type="button" class="vt-rcp">Level 4 · Ceiling</button></div><span class="ins-hint">Click a room</span></div>' +
-    '<aside class="ins-agent"><div class="ins-ah">Octopus Agent</div><div class="ins-aid"><span class="ins-av">O</span><div><strong>Octopus Agent</strong><small>Octopus Demo · Level 4</small></div></div>' +
+    '<aside class="ins-agent"><div class="ins-ah">Your AI app</div><div class="ins-aid"><span class="ins-av"><img src="octopus-mark.png" alt=""></span><div><strong>Works through Octopus</strong><small>Octopus Demo · Level 4</small></div></div>' +
     '<div class="ins-log" aria-live="polite"></div><div class="ins-sugs"></div>' +
     '<form class="ins-in"><div class="ins-box"><input type="text" aria-label="Message to Octopus" placeholder="Type a message · English or العربية" autocomplete="off"><button type="submit" aria-label="Send">↑</button></div><div class="ins-mode"><span>Ask before acting ▾</span><span>Enter sends</span></div></form></aside></div>' +
     '<div class="ins-sb"><span class="sb-text">Ready</span><span>Main Model</span><span>Exclude Options</span></div>');
@@ -166,7 +166,7 @@
 
   /* ---------- the Octopus window ---------- */
   var CARDS_IN = [["cube", "Revit model", "The live model and its links", ["Octopus Demo.rvt", "Octopus Demo MEP.rvt · linked"]],
-    ["msg", "Chat", "Arabic or English: Octopus Agent, Claude, Codex"],
+    ["msg", "Chat", "Arabic or English: Claude, Codex, Cursor"],
     ["file", "Files and folders", "PDF specs, standards and attached files", ["Fire strategy.pdf", "Office door standard.pdf"]],
     ["grid", "Excel and CSV", "Sheet lists and schedules", ["Sheet list.xlsx"]], ["dwg", "Consultant DWG", "Drawings and their blocks", ["Lighting layout L4.dwg"]],
     ["book", "Team knowledge", "Project memory and the team’s rules"], ["sync", "Changes after a sync", "Sync Guard and Brain Watch"]];
@@ -184,14 +184,14 @@
   }
   var brain = el("div", "ins-brain",
     '<div class="ins-bt"><span>Octopus — Octopus Demo</span><button type="button" class="ins-close" aria-label="Close the Octopus window">×</button></div>' +
-    '<nav class="ins-bn"><div class="ins-bl"><img src="octopus-mark.png" alt=""><strong>OCTOPUS</strong><small>Engineering Intelligence &amp; Execution Layer</small></div>' +
+    '<nav class="ins-bn"><div class="ins-bl"><img src="octopus-mark.png" alt=""><strong>OCTOPUS</strong><small>The AI Engineering Environment</small></div>' +
     '<h5>WORKSPACE</h5><button type="button" data-p="brain">Project brain</button><button type="button" data-p="skills">Skills &amp; tools</button>' +
     '<h5>REVIEW</h5><button type="button" data-p="rooms">What is in each room</button><h5>PROJECT SETUP</h5><button type="button" data-p="floors">Floors</button></nav>' +
     '<div class="ins-bm">' +
     '<section data-p="brain"><div class="ins-bh"><h4>Project brain</h4><div class="ins-seg"><button type="button" class="on" data-s="res">Resources</button><button type="button" data-s="map">Map</button></div></div>' +
     '<div class="seg-res"><p>What Octopus reads, what it keeps, and what you get from it. Click a part with files.</p>' +
     '<div class="ins-row r-in">' + cards(CARDS_IN) + '</div><div class="ins-bus"></div>' +
-    '<div class="ins-core"><img src="octopus-mark.png" alt=""><div><strong>Octopus<small>Engineering Intelligence &amp; Execution Layer</small></strong><p>Reads the project, keeps what is verified and acts through tested skills.</p>' +
+    '<div class="ins-core"><img src="octopus-mark.png" alt=""><div><strong>Octopus<small>The AI Engineering Environment</small></strong><p>Reads the project, keeps what is verified and acts through tested skills.</p>' +
     "<span>1 Reads the project</span><span>2 Checks with the team’s rules</span><span>3 Acts with preview and one undo</span></div></div>" +
     '<div class="ins-bus"></div><div class="ins-row r-out">' + cards(CARDS_OUT) + '</div><div class="ins-shelf"></div></div>' +
     '<div class="seg-map" hidden><p>Level 4, its rooms, and a dot for each element Octopus linked to a room. Point at a room.</p><svg class="ins-map" viewBox="0 0 640 300"></svg></div></section>' +
@@ -271,12 +271,6 @@
       for (var w = 0; w < words.length; w++) { out += (w ? " " : "") + words[w]; if (w % 2) { m.innerHTML = out; await wait(20); } }
     }
     m.innerHTML = html;
-    var wrong = el("button", "ins-wrong", rtl ? "هذا خطأ" : "This is wrong"); wrong.type = "button";
-    wrong.addEventListener("click", function () {
-      wrong.disabled = true;
-      wrong.textContent = rtl ? "حُفظ على جهازك حتى يُصلحه اختبار." : "Saved on your computer until a test fixes it.";
-    });
-    m.appendChild(wrong);
     log.scrollTop = log.scrollHeight;
     await wait(200);
     return m;

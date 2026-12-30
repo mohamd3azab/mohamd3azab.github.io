@@ -194,6 +194,8 @@
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (/[?&]intro(=|&|$)/.test(location.search)) still = false;
   var orbit = document.querySelector(".oc-orbit");
+  var full = [].slice.call(document.querySelectorAll("#oc-studio,#oc-scenes,#oc-net,#oc-lib,.oc-steps")); // it goes out while these need the whole width
+  var perch = null; // the place between the programs (studio.js), taken while it is in view
   var intro = document.getElementById("oc-intro");
   // Drawing size per CSS pixel: follows the screen's pixel density (up to 2), never below one CSS pixel, so phones
   // stay sharp. A slow device first loses scene detail (uQ: march steps, nebula layers), and only then sharpness.
@@ -232,7 +234,17 @@
     hy = Math.max(hy, H * 0.42);
     var narrow = W < 1000;
     var px = W * (narrow ? 0.98 : 0.97), py = H * (0.55 + 0.06 * Math.sin(performance.now() / 4000)), ps = Math.min(W, H) * (narrow ? 0.4 : 0.36);
-    return { x: hx + (px - hx) * f, y: hy + (py - hy) * f, s: hs + (ps - hs) * f, dim: 1 - 0.72 * f, logo: logo };
+    var rest = { x: hx + (px - hx) * f, y: hy + (py - hy) * f, s: hs + (ps - hs) * f, dim: 1 - 0.72 * f, logo: logo, held: 0 };
+    if (!perch) perch = document.querySelector(".st-mark"); // studio.js may start after this file
+    var b = perch && perch.offsetParent ? perch.getBoundingClientRect() : null;
+    full.forEach(function (e) {
+      var s = e.getBoundingClientRect();
+      if (s.top < H && s.bottom > 0) rest.dim *= 1 - (1 - smooth(H * 0.7, H, s.top)) * smooth(0, H * 0.3, s.bottom);
+    });
+    if (!b) return rest;
+    var by = b.top + b.height / 2, p = (1 - smooth(H * 0.82, H, by)) * smooth(40, 130, by);
+    return { x: rest.x + (b.left + b.width / 2 - rest.x) * p, y: rest.y + (by - rest.y) * p, s: rest.s + (b.width * 1.12 - rest.s) * p,
+      dim: rest.dim + (1 - rest.dim) * p, logo: Math.max(rest.logo, p), held: p };
   }
 
   // ---------- intro ----------
@@ -291,7 +303,7 @@
     } else {
       target = restingTarget();
       if (!pos) pos = target;
-      var k = 0.06;
+      var k = 0.06 + 0.16 * (target.held || 0);
       pos = { x: pos.x + (target.x - pos.x) * k, y: pos.y + (target.y - pos.y) * k, s: pos.s + (target.s - pos.s) * k, dim: pos.dim + (target.dim - pos.dim) * k, logo: pos.logo + (target.logo - pos.logo) * 0.08 };
     }
 
