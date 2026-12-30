@@ -217,8 +217,8 @@
     async function ask(line, art, answer, note) {
       [].slice.call(g.querySelectorAll(".msg,.sc-mine,.sc-theirs,.sc-art")).forEach(function (e) { e.remove(); });
       pc.art.innerHTML = "";
-      bubble(40, 164, 38, true);
-      text(g, 104, 64, line, "msg dark");
+      bubble(40, 178, 38, true);
+      text(g, 97, 65, line, "msg dark");
       await run.wait(500);
       await light(arm, 700);
       pc.classList.add("held");
@@ -255,7 +255,7 @@
 
   /* ---------- 5. a flow ---------- */
   async function flow() {
-    var a = node(10, 171, "Read the wall", "Revit"), b = node(227, 66, "Make the pattern", "Grasshopper"), c = node(227, 276, "Draw the plan", "AutoCAD");
+    var a = node(10, 171, "Read the wall", "Revit"), b = node(227, 66, "Make pattern", "Grasshopper"), c = node(227, 276, "Draw the plan", "AutoCAD");
     var d = node(444, 171, "You say yes", "Waits for you"), all = [a, b, c, d];
     var l = [link("M156 200 C194 200 190 95 227 95"), link("M156 200 C194 200 190 305 227 305"), link("M373 95 C410 95 406 200 444 200"), link("M373 305 C410 305 406 200 444 200")];
     var SUB = ["Revit", "Grasshopper", "AutoCAD", "Waits for you"], first = true;
@@ -278,14 +278,14 @@
 
   /* ---------- 6. what is out of date ---------- */
   async function old() {
-    var wall = node(10, 171, "Wall", "Revit", 122), def = node(166, 90, "Pattern script", "Grasshopper", 136), pat = node(336, 90, "Pattern", "Rhino", 104);
+    var wall = node(6, 171, "Wall", "Revit", 126), def = node(166, 90, "Script", "Grasshopper", 136), pat = node(332, 90, "Pattern", "Rhino", 122);
     var shape = node(474, 90, "Facade", "Revit", 116), plan = node(336, 252, "Plan drawing", "AutoCAD", 132);
-    var l = [link("M132 200 C156 200 142 119 166 119"), link("M302 119H336"), link("M440 119H474"), link("M132 200 C200 200 240 281 336 281")];
+    var l = [link("M132 200 C156 200 142 119 166 119"), link("M302 119H332"), link("M454 119H474"), link("M132 200 C200 200 240 281 336 281")];
     var kids = [def, pat, shape, plan], SUB = ["Grasshopper", "Rhino", "Revit", "AutoCAD"], first = true;
     for (;;) {
       await decide(first ? "Everything here was made from one wall." : "Everything is up to date.", [first ? "Move the wall" : "Move it again"], first ? 1500 : 0);
       first = false;
-      state(wall, "run", "Moved 0.60 m");
+      state(wall, "run", "Moved 0.6 m");
       tell("Octopus follows what was made from it.");
       await Promise.all([light(l[0], 600).then(function () { state(def, "old", "Out of date"); return light(l[1], 400); }).then(function () { state(pat, "old", "Out of date"); return light(l[2], 400); }).then(function () { state(shape, "old", "Out of date"); }),
         light(l[3], 900).then(function () { state(plan, "old", "Out of date"); })]);

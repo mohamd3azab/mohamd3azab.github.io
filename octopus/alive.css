@@ -49,8 +49,8 @@
 .st-gh input,.sc input[type=range],.pw input[type=range]{grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:#111;cursor:grab}
 .st-layers{position:absolute;right:12px;top:9px;display:flex;gap:6px;pointer-events:none}
 .st-layered .on .st-layers{opacity:1;pointer-events:auto}
-.st-layers button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(3,6,10,.7);color:#fff;font-size:12px;font-weight:600;text-transform:capitalize}
-.st-layers button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.st-layers button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(3,6,10,.88);color:#fff;font-size:12.5px;font-weight:600;text-transform:capitalize}
+.st-layers button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
 .st-with{margin:26px 0 0;text-align:center;color:var(--muted);font-size:15px}
 .st-with b{color:#e9edf2;font-weight:600}
 

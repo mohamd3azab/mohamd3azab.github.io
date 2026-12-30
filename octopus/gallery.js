@@ -1,4 +1,4 @@
-/* "See it at work": three sets of real screenshots, one large stage, a thumbnail rail and a full-screen view. */
+/* "See it at work": four sets of real pictures, one large stage, a thumbnail rail and a full-screen view. */
 (function () {
   "use strict";
   var root = document.getElementById("oc-gal");
@@ -6,7 +6,13 @@
 
   // [file, stage colour matching the picture's own edges, title, line, sample data]
   var SETS = [
-    { name: "The tower", items: [
+    { name: "Rhino and AutoCAD", items: [
+      ["rhino-tower", "#fff", "A twisting tower, drawn in Rhino", "42 floors, each turned a little from the one below. Slabs, glass and fins are ordinary Rhino objects."],
+      ["rhino-tower-up", "#fff", "The same tower from the street", "2,016 fins, one at every glass joint, placed by one script."],
+      ["rhino-facade", "#fff", "A diamond facade on a curved wall, in Rhino", "371 panels. The openings grow around one point and close towards the ends."],
+      ["autocad-site-plan", "#fff", "A site plan, drawn in AutoCAD", "78 numbered parking spaces, the building and the trees, on six layers of an ordinary DWG."]
+    ]},
+    { name: "A tower in Revit", items: [
       ["hd-1-hero", "#fff", "A 43-storey tower, built entirely in Revit with Octopus Agent", "151 m to the roof: walls, floors, curtain walls and balconies, all real, editable Revit elements."],
       ["hd-2-aerial", "#fff", "The whole project from above", "Tower, podium, pool, lake, 148 parking spaces and 188 trees, in one Revit model built with Octopus."],
       ["hd-3-arrival", "#fff", "The arrival plaza at the foot of the tower", "Fountain, canopy and planting, from the same model."],
