@@ -1,5 +1,5 @@
-/* Two clickable sections of the Octopus page: "How it connects" (sources, Octopus, results, joined by curves drawn
-   here) and the skill library (three lanes of skills; pressing one shows its card). Words follow docs/FEATURES.md. */
+/* Three clickable parts of the Octopus page: "How it connects" (sources, Octopus, results, joined by curves drawn here),
+   what the setup does with the programs you have, and the skill library (pressing a skill shows its card). Words follow docs/FEATURES.md. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
@@ -43,6 +43,29 @@
     if ("ResizeObserver" in window) new ResizeObserver(function () { clearTimeout(t); t = setTimeout(draw, 60); }).observe(net);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     draw();
+  }
+
+  /* ---------- the programs you have, over the four steps ---------- */
+  var have = document.getElementById("oc-have");
+  if (have) {
+    var programs = [].slice.call(have.querySelectorAll("button")), says = have.querySelector("p"), inRevit = document.getElementById("oc-in-revit");
+    function named(list) {
+      var n = list.map(function (b) { return b.textContent; });
+      return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0];
+    }
+    function tellSetup() {
+      var on = programs.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; });
+      says.textContent = on.length === programs.length ? "The setup adds Octopus to " + named(on) + "."
+        : on.length ? "The setup adds Octopus to " + named(on) + ". Install another one later, and run the setup again."
+        : "The setup finishes too, and Octopus Flow is ready. Install a program later, and run the setup again.";
+      inRevit.hidden = programs[0].getAttribute("aria-pressed") !== "true";
+    }
+    programs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        tellSetup();
+      });
+    });
   }
 
   /* ---------- the skill library ---------- */

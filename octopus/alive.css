@@ -162,14 +162,31 @@
 .sc-node.run rect{stroke:#fff;filter:drop-shadow(0 0 12px rgba(255,255,255,.4))}.sc-node.run circle{fill:#fff;animation:oc-blink .8s infinite}
 .sc-node.done rect{stroke:#4da872}.sc-node.done circle{fill:#6cc08b}
 .sc-node.old rect{fill:#3a2422;stroke:#e0544a;stroke-width:2}.sc-node.old circle{fill:#ff7b72}.sc-pic .sc-node.old .sc-s{fill:#ffb3ad;font-weight:600}
+.sc-call{fill:#aeb7c3;transition:transform .9s cubic-bezier(.3,.8,.25,1),fill .5s,opacity .5s}
+.sc-call.hit{fill:#5cc8ff}.sc-call.bad{fill:#ff7b72}.sc-call.dim{opacity:.28}
+.sc-read polygon{stroke-width:1;stroke-linejoin:round;transition:fill .5s,stroke .5s}
+.sc-read .fa,.sc-read .fb{fill:rgba(40,48,58,.55);stroke:rgba(160,174,190,.38)}
+.sc-read .fa.on{fill:#b4bdc8;stroke:#5b6470}.sc-read .fb.on{fill:#7f8996;stroke:#4d5661}.sc-read .fc{fill:#d9dfe6;stroke:#6a7480}
+
+/* ---------- what is on your computer, over the four steps ---------- */
+.oc-have{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 30px;color:#dfe4ea;font-size:17px}
+.oc-have>span{margin-right:6px;font-weight:700}
+.oc-have button{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:transparent;color:#aeb4bd;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.oc-have button::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;transition:background .25s,box-shadow .25s}
+.oc-have button:hover{border-color:var(--cyan)}
+.oc-have button[aria-pressed=true]{background:#36404d;border-color:rgba(92,200,255,.7);color:#fff}
+.oc-have button[aria-pressed=true]::before{background:#5cc8ff;border-color:#5cc8ff;box-shadow:0 0 12px rgba(92,200,255,.7)}
+.oc-have p{flex-basis:100%;min-height:1.6em;margin:6px 0 0;color:#dfe4ea;line-height:1.6}
 @media (max-width:900px){
+.oc-have p{min-height:4.8em}
 .sc{grid-template-columns:minmax(0,1fr);gap:26px}
 .sc-list button{padding:10px 0 10px 16px}.sc-list b{font-size:17px}
 .sc-pic{max-height:none}
 .sc-pic text,.sc-pic .sc-name,.sc-pic .sc-big{font-size:20px}.sc-pic .sc-t{font-size:17.5px}.sc-pic .sc-s,.sc-pic .sc-soft{font-size:17px}.sc-pic .sc-note{font-size:18px}.sc-pic .msg{font-size:19px}
 .sc-node circle{display:none}
+.sc-pic .sc-names .sc-soft{font-size:20px}.sc-pic .sc-names .sc-big{font-size:22px}
 }
-@media (prefers-reduced-motion:reduce){.sc-node.run circle{animation:none}}
+@media (prefers-reduced-motion:reduce){.sc-node.run circle{animation:none}.sc-call{transition:none}}
 
 /* ---------- cards that stand out from the sky ---------- */
 html body.oc-space{--muted:#bcc2cb}

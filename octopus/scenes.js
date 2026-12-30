@@ -1,5 +1,5 @@
-/* "What else it does": two things Octopus does, each a small scene to press. The person's own words on
-   the left, the scene on the right. People, times and files are samples. */
+/* "It keeps track for you": what Octopus does by itself, each a small scene to press. The person's own words on
+   the left, the scene on the right. People, times, counts and files are samples. */
 (function () {
   "use strict";
   var root = document.getElementById("oc-scenes");
@@ -125,8 +125,105 @@
     }
   }
 
+  /* ---------- 3. ask what your AI did: every dot is one call, and an answer sorts them ---------- */
+  var CALLS = 120, STEP = 17, FLOOR = 346;
+  /* The same mixed order each time, so a dot keeps its story. */
+  function mixed(seed) {
+    var a = [], s = seed;
+    for (var i = 0; i < CALLS; i++) a.push(i);
+    for (var k = CALLS - 1; k > 0; k--) {
+      s = (s * 16807) % 2147483647;
+      var j = s % (k + 1), t = a[k];
+      a[k] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+  /* A group: its name, how many dots, where it stands, how wide, and how it looks. */
+  var QUESTIONS = [
+    { q: "What went wrong this week?", seed: 11, say: "6 of 120 calls failed. 4 of the 6 were scripts in Rhino.",
+      groups: [["Worked", 114, 110, 11, ""], ["Failed", 6, 420, 3, "bad"]] },
+    { q: "Where does it work most?", seed: 29, say: "In Revit: 62 of 120 calls.",
+      groups: [["Revit", 62, 34, 6, "hit"], ["Rhino", 31, 180, 6, ""], ["AutoCAD", 18, 326, 6, ""], ["Grasshopper", 9, 472, 6, ""]] },
+    { q: "What do I always correct?", seed: 47, say: "The tags on corridor doors. You moved them 11 of 12 times, so your AI is told next time.",
+      groups: [["Other work", 108, 34, 11, "dim"], ["You moved them", 11, 278, 4, "hit"], ["You left them", 1, 468, 4, ""]] }
+  ];
+  async function ask() {
+    var dots = [], names = group(pic, "sc-names");
+    for (var i = 0; i < CALLS; i++) dots.push(svg("circle", { r: 5.6, "class": "sc-call" }, pic));
+    function put(d, x, y, cls, late) {
+      d.setAttribute("class", "sc-call " + cls);
+      d.style.transitionDelay = late + "ms";
+      d.style.transform = "translate(" + x + "px," + y + "px)";
+    }
+    function week() {
+      names.innerHTML = "";
+      ["Sun", "Mon", "Tue", "Wed", "Thu"].forEach(function (day, k) { text(names, 62 + k * 106, 372, day, "sc-soft"); });
+      dots.forEach(function (d, k) { put(d, 48 + (k % 5) * 106 + (Math.floor(k / 5) % 4) * STEP, 340 - Math.floor(k / 20) * STEP, "", 0); });
+    }
+    function sort(question) {
+      var order = mixed(question.seed), n = 0;
+      names.innerHTML = "";
+      question.groups.forEach(function (g) {
+        for (var k = 0; k < g[1]; k++) put(dots[order[n++]], g[2] + (k % g[3]) * STEP, FLOOR - 40 - Math.floor(k / g[3]) * STEP, g[4], k * 3);
+        text(names, g[2] - 6, FLOOR - 8, g[1], "sc-big");
+        text(names, g[2] - 6, FLOOR + 16, g[0], "sc-soft");
+      });
+    }
+    week();
+    var next = 0, shown = 0, asked = 0, labels = QUESTIONS.map(function (q) { return q.q; });
+    tell("120 calls in one week, each written down on your computer.");
+    for (;;) {
+      var buttons = offer(labels, shown), turned = buttons.slice(next).concat(buttons.slice(0, next));
+      var alone = !touched && asked < labels.length;
+      if (!alone) onward(3800);
+      var k = await run.press(turned, alone ? (asked ? 3600 : 1800) : 0, function () { return !touched; });
+      shown = (next + k) % labels.length;
+      tell(QUESTIONS[shown].say);
+      sort(QUESTIONS[shown]);
+      next = (shown + 1) % labels.length;
+      asked++;
+    }
+  }
+
+  /* ---------- 4. a very large model: what is not read yet is said ---------- */
+  async function reading() {
+    var FLOORS = 14, F = 21, A = 120, B = 90, DOORS = 2860, S = { read: 0 }, cells = [];
+    function P(x, y, z) { return (180 + (x - y) * 0.86).toFixed(1) + "," + (302 + (x + y) * 0.42 - z).toFixed(1); }
+    var g = group(pic, "sc-read");
+    for (var i = 0; i < FLOORS; i++) {
+      var z = i * F, zz = z + F - 3;
+      for (var a = 0; a < 6; a++) cells.push(svg("polygon", { points: [P(a * 20, B, z), P(a * 20 + 18, B, z), P(a * 20 + 18, B, zz), P(a * 20, B, zz)].join(" "), "class": "fa" }, g));
+      for (var b = 0; b < 5; b++) cells.push(svg("polygon", { points: [P(A, b * 18, z), P(A, b * 18 + 16, z), P(A, b * 18 + 16, zz), P(A, b * 18, zz)].join(" "), "class": "fb" }, g));
+    }
+    svg("polygon", { points: [P(0, 0, FLOORS * F), P(A, 0, FLOORS * F), P(A, B, FLOORS * F), P(0, B, FLOORS * F)].join(" "), "class": "fc" }, g);
+    var turn = cells.map(function (c, k) { return { c: c, at: ((k * 61 + 17) % cells.length) / cells.length }; });
+    var share = text(pic, 362, 170, "", "sc-clock");
+    var said = group(pic, "sc-names");
+    text(said, 362, 200, "of 980,000 elements", "sc-soft");
+    text(said, 362, 226, "are read", "sc-soft");
+    onframe = function () {
+      turn.forEach(function (t) { t.c.classList.toggle("on", t.at < S.read); });
+      share.textContent = Math.floor(S.read * 100) + "%";
+    };
+    onframe();
+    function answer() {
+      return S.read < 1 ? OC.commas(DOORS * S.read) + " doors so far. " + (100 - Math.floor(S.read * 100)) + "% of the model is not read yet." : OC.commas(DOORS) + " doors. The whole model is read.";
+    }
+    var Q = "How many doors are there?", first = true, all = run.tween(S, "read", 1, 15000, true), full = false;
+    all.then(function () { full = true; }, function () { });
+    tell("You keep working while Octopus reads the model.");
+    for (;;) {
+      var wasFull = full, by = await Promise.race([run.press(offer([Q]), touched ? 0 : first ? 5200 : 0, function () { return !touched; }), wasFull ? new Promise(function () { }) : all.then(function () { return "read"; })]);
+      first = false;
+      if (by === "read" && !touched) await run.wait(500);
+      tell(answer());
+      if (full) onward(3800);
+    }
+  }
+
   /* ---------- the list: the scenes play one after the other until the visitor touches something ---------- */
-  var current = 0, inView = false, later = 0;
+  var current = 0, inView = false, begun = false, later = 0;
   function onward(ms) {
     clearTimeout(later);
     if (touched || OC.calm) return;
@@ -136,7 +233,9 @@
     }, ms);
   }
   var ITEMS = [
-    ["What did I do today?", "Turn it on once. Octopus writes down your own steps beside your AI’s, and shows the day in the building.", day, 1],
+    ["What did I do today?", "Turn it on once. Octopus writes down your own steps beside your AI’s, and shows the day in the building.", day],
+    ["Ask what your AI did", "Every call, change and result is written down on your computer. Ask, and code counts the answer.", ask, 1],
+    ["It says what it has not read", "Octopus reads a very large model a little at a time. An answer that is not complete says so.", reading, 1],
     ["Know what is out of date", "When something changes, Octopus shows what was made from it, and what to do again first.", old]
   ];
   function start(i) {
@@ -153,13 +252,12 @@
   ITEMS.forEach(function (it, i) {
     var b = el("button", "", "<b>" + it[0] + (it[3] ? " <i>New</i>" : "") + "</b><span>" + it[1] + "</span>");
     b.type = "button";
-    b.addEventListener("click", function () { touched = true; start(i); });
+    b.addEventListener("click", function () { touched = begun = true; start(i); });
     list.appendChild(b);
   });
   root.addEventListener("pointerdown", function (e) { if (e.target.closest("button,input,.sc-press")) touched = true; });
   root.addEventListener("keydown", function () { touched = true; });
   list.children[0].setAttribute("aria-pressed", "true");
-  var begun = false;
   OC.seen(root, 0.3, function (on) {
     inView = on;
     if (on && !begun) { begun = true; start(0); }
