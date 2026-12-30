@@ -102,7 +102,7 @@
       }
       c.lineWidth = 1;
       for (var g = -60; g <= 60; g += 12) {
-        c.strokeStyle = "rgba(255,255,255,.055)";
+        c.strokeStyle = "rgba(20,26,34,.14)";
         c.beginPath();
         var a1 = P(g, -60, 0, 0), a2 = P(g, 60, 0, 0), b1 = P(-60, g, 0, 0), b2 = P(60, g, 0, 0);
         c.moveTo(a1[0], a1[1]); c.lineTo(a2[0], a2[1]); c.moveTo(b1[0], b1[1]); c.lineTo(b2[0], b2[1]);

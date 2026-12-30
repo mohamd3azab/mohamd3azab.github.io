@@ -194,8 +194,8 @@
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (/[?&]intro(=|&|$)/.test(location.search)) still = false;
   var orbit = document.querySelector(".oc-orbit");
-  var full = [].slice.call(document.querySelectorAll("#oc-studio,#oc-scenes,#oc-net,#oc-lib,.oc-steps")); // it goes out while these need the whole width
-  var perch = null; // the place between the programs (studio.js), taken while it is in view
+  var full = [].slice.call(document.querySelectorAll("#oc-studio,#oc-app,#oc-scenes,#oc-net,#oc-lib,.oc-steps")); // it goes out while these need the whole width
+  var perches = []; // its places between the programs (studio.js) and the computers (env.js), taken while they are in view
   var intro = document.getElementById("oc-intro");
   // Drawing size per CSS pixel: follows the screen's pixel density (up to 2), never below one CSS pixel, so phones
   // stay sharp. A slow device first loses scene detail (uQ: march steps, nebula layers), and only then sharpness.
@@ -235,8 +235,13 @@
     var narrow = W < 1000;
     var px = W * (narrow ? 0.98 : 0.97), py = H * (0.55 + 0.06 * Math.sin(performance.now() / 4000)), ps = Math.min(W, H) * (narrow ? 0.4 : 0.36);
     var rest = { x: hx + (px - hx) * f, y: hy + (py - hy) * f, s: hs + (ps - hs) * f, dim: 1 - 0.72 * f, logo: logo, held: 0 };
-    if (!perch) perch = document.querySelector(".st-mark"); // studio.js may start after this file
-    var b = perch && perch.offsetParent ? perch.getBoundingClientRect() : null;
+    if (perches.length < 2) perches = [].slice.call(document.querySelectorAll(".st-mark")); // those files may start after this one
+    var b = null, near = 1e9;
+    perches.forEach(function (e) {
+      if (!e.offsetParent) return;
+      var r = e.getBoundingClientRect(), far = Math.abs(r.top + r.height / 2 - H * 0.42);
+      if (far < near) { near = far; b = r; }
+    });
     full.forEach(function (e) {
       var s = e.getBoundingClientRect();
       if (s.top < H && s.bottom > 0) rest.dim *= 1 - (1 - smooth(H * 0.7, H, s.top)) * smooth(0, H * 0.3, s.bottom);

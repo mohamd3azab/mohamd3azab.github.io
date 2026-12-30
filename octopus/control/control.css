@@ -1,0 +1,83 @@
+/* Octopus leading the connected computers (docs/TAKE_CONTROL.md): over the person's own screen, so nothing here has a background of its
+   own except where words must be read. White, greys and one luminous colour: a deep, quiet red on the computer that
+   leads, the blue of the Octopus page on the led ones (docs/BRAND.md). */
+:root { --light: #38a8ff; --pale: #cfe6fb; --says: #8fcdff; --soft: #a9b0bb; --card: rgba(16, 17, 20, .88); --line: rgba(255, 255, 255, .14); color-scheme: dark; }
+.red { --light: #b8323c; --pale: #f1f1f3; --says: #fff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; color: #f4f5f7; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; user-select: none; cursor: default; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+button { font: inherit; color: inherit; border: 1px solid var(--line); background: rgba(16, 17, 20, .6); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button:hover { border-color: rgba(255, 255, 255, .45); }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+button.first { background: #f1f1f3; border-color: #f1f1f3; color: #151517; font-weight: 600; }
+
+#stage { position: fixed; inset: 0; }
+#line, #programs, #cards, #acts, #hint { transition: opacity .5s; }
+.leaving #line, .leaving #programs, .leaving #cards, .leaving #acts, .leaving #hint { opacity: 0 !important; transition-delay: 0s !important; }
+/* The person's screen stays where it is, a little darker, so it is seen that Octopus is above it. */
+#dim { position: fixed; inset: 0; background: radial-gradient(farthest-corner at 50% 45%, rgba(5, 8, 14, .48), rgba(5, 8, 14, .68)); opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
+.open #dim { opacity: 1; }
+.leaving #dim, .corner #dim { opacity: 0; }
+
+/* Nothing is behind the words: the large ones carry their own light (octopus-word.js), the small
+   ones a thin dark edge, as the words of a film. */
+#caption { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; pointer-events: none; }
+#title { position: absolute; opacity: 0; } /* for who has the screen read to them */
+canvas#word { position: static; display: inline-block; vertical-align: bottom; }
+#line, #programs { font-weight: 600; -webkit-text-stroke: 4px rgba(9, 12, 18, .55); paint-order: stroke fill; opacity: 0; transition: opacity .9s ease .9s; }
+.named #line, .named #programs { opacity: 1; }
+#line { font-size: clamp(18px, 1.5vw, 26px); color: #fff; letter-spacing: .01em; }
+#programs { display: flex; justify-content: center; gap: 8px 26px; flex-wrap: wrap; list-style: none; margin-top: 8px; padding: 0; color: var(--pale); font-size: 15px; }
+#programs:empty { display: none; }
+#programs li { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#programs li.on { opacity: 1; transform: none; }
+#programs li::before, .card .dot { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--light); box-shadow: 0 0 10px var(--light); margin-right: 9px; vertical-align: 1px; }
+#hint { position: absolute; right: 26px; bottom: 22px; padding: 5px 12px; border-radius: 9px; background: var(--card); font-size: 12.5px; color: var(--soft); opacity: 0; transition: opacity .8s; }
+.named #hint { opacity: .85; }
+
+body { transition: opacity .7s; }
+.gone { opacity: 0; }
+
+/* the leader's own screen: the octopus in the middle, each computer beside it */
+.lead #caption { bottom: auto; top: 6vh; }
+.lead canvas#word { display: none; }
+.lead #title { position: static; font: 380 clamp(28px, 2.4vw, 44px)/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: .005em; color: #fff; text-shadow: 0 1px 14px rgba(5, 8, 14, .55); transform: translateY(8px); transition: opacity .9s ease 1.5s, transform 1.1s cubic-bezier(.2, .8, .2, 1) 1.5s; }
+.lead.open #title { opacity: 1; transform: none; }
+.lead.leaving #title { opacity: 0; transition: opacity .4s; }
+.lead #line { margin-top: 8px; font-size: clamp(14px, 1vw, 17px); font-weight: 400; color: #c9ced6; -webkit-text-stroke: 0; text-shadow: 0 1px 10px rgba(5, 8, 14, .7); }
+.lead #hint, .led #acts, .led #cards { display: none; }
+#acts { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 12px; opacity: 0; transition: opacity .6s; }
+.named #acts { opacity: 1; }
+#acts button { padding: 10px 20px; }
+#acts button:not(.first) { background: var(--card); }
+.card { position: absolute; width: var(--wide, 290px); padding: 14px 16px 13px; border-radius: 14px; background: var(--card); opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .6s, transform .6s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; box-shadow: inset 0 0 0 1px var(--line); }
+.card.here { opacity: 1; transform: none; }
+.card.works { box-shadow: inset 0 0 0 1px rgba(190, 84, 90, .75), 0 0 34px rgba(150, 24, 36, .3); }
+.card.ended { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .16); }
+.card b { font-size: 15.5px; font-weight: 600; }
+.card small { color: var(--soft); font-size: 12.5px; }
+.card .of { margin-left: 7px; }
+.card p { color: #d6dae0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
+.card p.state { color: var(--soft); margin-top: 7px; }
+.card.works p.state { color: #fff; }
+.card.ended p.state { color: #fff; }
+.card .dot { background: #6b717b; box-shadow: none; }
+.card.good .dot { background: #fff; box-shadow: 0 0 9px rgba(255, 255, 255, .7); } /* never red: a computer that is there is no problem */
+.card button { position: absolute; top: 10px; right: 10px; padding: 3px 9px; font-size: 12px; opacity: 0; }
+.card:hover button, .card button:focus-visible { opacity: 1; }
+.many .card { padding: 9px 14px; }
+.many .card p.program ~ p.program { display: none; }
+
+/* in the corner while the work goes on */
+#corner { position: fixed; inset: 0; }
+#grab { position: absolute; left: 0; right: 0; top: 0; height: 208px; background: none; border: 0; border-radius: 40px; cursor: pointer; }
+#says { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); max-width: 272px; padding: 7px 14px 8px; border-radius: 13px; background: var(--card); text-align: center; pointer-events: none; }
+#says b, #says span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#says b { font-size: 13px; font-weight: 600; }
+#says span { font-size: 12.5px; color: var(--soft); max-width: 244px; }
+#says span:empty { display: none; }
+.working #says b { color: var(--says); }
+#more { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 8px; opacity: 0; transition: opacity .2s; }
+#more button { padding: 4px 11px; font-size: 12.5px; background: var(--card); }
+body:hover #more, #more:focus-within { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .card, #programs li { transition: opacity .4s; transform: none; } }

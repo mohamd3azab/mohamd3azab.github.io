@@ -6,7 +6,7 @@
   if (!root || !window.OC) return;
   var OC = window.OC, el = OC.el, clamp = OC.clamp, smooth = OC.smooth;
 
-  var BLUE = "#5cc8ff", INK = "#e8ebf0", GREY = "#8d939b";
+  var BLUE = "#5cc8ff", DEEP = "#0a86cf", INK = "#e8ebf0", GREY = "#7a828d"; // DEEP: the same blue on a white view
   var WALL = { w: 12, h: 6.4, d: 7 };
 
   /* ---------- the sample floor, in metres ---------- */
@@ -91,7 +91,7 @@
       for (var f = 0; f < 4; f++) poly(c, [o[f], o[(f + 1) % 4], n[(f + 1) % 4], n[f]], sure ? tone[f] : BLUE);
       poly(c, n, hole);
       c.globalAlpha = 1;
-      if (!sure) poly(c, o, null, BLUE, 0.8);
+      if (!sure) poly(c, o, null, DEEP, 0.8);
     });
   }
   function camera(turn, tilt, scale, ox, oy) {
@@ -102,20 +102,20 @@
   function house(c, w, h) {
     var s = Math.min(w / 17.5, h / 13), W = WALL.w, D = WALL.d, H = WALL.h;
     var P = camera(0.42, 0.5, s, w * 0.5 - 4.0 * s, h * 0.5 + 0.1 * s);
-    poly(c, [P(-2, D + 2, 0), P(W + 2, D + 2, 0), P(W + 2, -2, 0), P(-2, -2, 0)], "rgba(255,255,255,.025)", "rgba(255,255,255,.07)");
-    poly(c, [P(W, D, 0), P(W, 0, 0), P(W, 0, H), P(W, D, H)], "#22252a", GREY);
+    poly(c, [P(-2, D + 2, 0), P(W + 2, D + 2, 0), P(W + 2, -2, 0), P(-2, -2, 0)], "rgba(20,26,34,.04)", "rgba(20,26,34,.12)");
+    poly(c, [P(W, D, 0), P(W, 0, 0), P(W, 0, H), P(W, D, H)], "#b9c0c9", GREY);
     for (var i = 0; i < 3; i++) for (var j = 0; j < 2; j++) {
       var y = 0.8 + i * 2, z = 0.7 + j * 3.1;
-      poly(c, [P(W, y + 1.3, z), P(W, y, z), P(W, y, z + 1.9), P(W, y + 1.3, z + 1.9)], "#12151a", "#5d646e", 0.8);
+      poly(c, [P(W, y + 1.3, z), P(W, y, z), P(W, y, z + 1.9), P(W, y + 1.3, z + 1.9)], "#5b6572", "#48505b", 0.8);
     }
-    poly(c, [P(0, D, H), P(W, D, H), P(W, 0, H), P(0, 0, H)], "#33373e", GREY);
+    poly(c, [P(0, D, H), P(W, D, H), P(W, 0, H), P(0, 0, H)], "#ffffff", GREY);
     var front = function (u, v) { return P(u, D, v); };
-    poly(c, [front(0, 0), front(W, 0), front(W, H), front(0, H)], "#2a2e34", GREY);
+    poly(c, [front(0, 0), front(W, 0), front(W, H), front(0, H)], "#dde2e8", GREY);
     if (S.revit.pat > 0) pattern(c, front, S.revit.pat, S.revit.sure);
     if (S.revit.sel > 0) {
       c.globalAlpha = S.revit.sel;
       c.shadowColor = BLUE; c.shadowBlur = 16;
-      poly(c, [front(0, 0), front(W, 0), front(W, H), front(0, H)], S.revit.pat > 0 ? null : "rgba(92,200,255,.16)", BLUE, 2);
+      poly(c, [front(0, 0), front(W, 0), front(W, H), front(0, H)], S.revit.pat > 0 ? null : "rgba(92,200,255,.38)", DEEP, 2.4);
       c.shadowBlur = 0; c.globalAlpha = 1;
     }
   }
@@ -141,29 +141,30 @@
 
   function revitPlan(c, w, h) {
     var at = fit(w, h, 14), R = S.revit;
+    if (R.lit > 0) { c.fillStyle = "rgba(60,78,98," + 0.3 * R.lit + ")"; c.fillRect(at(0, 0)[0], at(0, 0)[1], FLOOR.w * at.s, FLOOR.h * at.s); }
     if (R.lit > 0) LIGHTS.forEach(function (l) {
       var p = at(l[0], l[1]), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 1.9 * at.s);
-      g.addColorStop(0, "rgba(225,240,255," + 0.34 * R.lit + ")"); g.addColorStop(1, "rgba(225,240,255,0)");
+      g.addColorStop(0, "rgba(255,255,255," + 0.95 * R.lit + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
       c.fillStyle = g; c.fillRect(p[0] - 2 * at.s, p[1] - 2 * at.s, 4 * at.s, 4 * at.s);
     });
-    c.strokeStyle = "#dfe2e7"; c.lineCap = "square";
+    c.strokeStyle = "#1f242b"; c.lineCap = "square";
     WALLS.forEach(function (l) { c.lineWidth = l[4] ? 5 : 3; seg(c, at(l[0], l[1]), at(l[2], l[3]), 1); });
     DOORS.forEach(function (d) {
-      c.strokeStyle = "#181a1e"; c.lineWidth = 6; seg(c, at(d[0] + 0.1, d[1]), at(d[0] + 0.85, d[1]), 1);
-      c.strokeStyle = "#a9afb8"; c.lineWidth = 1.2; door(c, at, d);
+      c.strokeStyle = "#f3f5f8"; c.lineWidth = 6; seg(c, at(d[0] + 0.1, d[1]), at(d[0] + 0.85, d[1]), 1);
+      c.strokeStyle = "#59626d"; c.lineWidth = 1.2; door(c, at, d);
     });
-    c.fillStyle = GREY; c.font = '11px "Segoe UI",sans-serif'; c.textAlign = "center";
+    c.fillStyle = "#454d57"; c.font = '12px "Segoe UI",sans-serif'; c.textAlign = "center";
     ROOMS.forEach(function (r) { var p = at(r[1], r[2]); c.fillText(r[0], p[0], p[1]); });
     LIGHTS.forEach(function (l, i) {
       var k = smooth(R.lights * 12 - i);
       if (k <= 0) return;
-      c.globalAlpha = k; c.strokeStyle = R.lit > 0.5 ? "#fff" : BLUE; c.lineWidth = 1.6;
+      c.globalAlpha = k; c.strokeStyle = DEEP; c.lineWidth = 2;
       lamp(c, at(l[0], l[1]), 6 + (1 - k) * 12);
       c.globalAlpha = 1;
     });
     if (R.scan > 0 && R.scan < 1) {
       var a = at(-0.4 + R.scan * 13.8, -0.3), b = at(-0.4 + R.scan * 13.8, 8.7), g2 = c.createLinearGradient(a[0] - 60, 0, a[0], 0);
-      g2.addColorStop(0, "rgba(92,200,255,0)"); g2.addColorStop(1, "rgba(92,200,255,.3)");
+      g2.addColorStop(0, "rgba(92,200,255,0)"); g2.addColorStop(1, "rgba(92,200,255,.55)");
       c.fillStyle = g2; c.fillRect(a[0] - 60, a[1], 60, b[1] - a[1]);
     }
   }
@@ -177,18 +178,18 @@
   function drawRhino(c, w, h) {
     var s = Math.min(w / 14.5, (h - 96) / 9), P = camera(0.24, 0.3, s, w * 0.5 - 5.4 * s, (h - 96) * 0.5 + 4.1 * s), i;
     c.lineWidth = 1;
-    for (i = -4; i <= 16; i += 2) { c.strokeStyle = "rgba(255,255,255,.06)"; seg(c, P(i, -4, 0), P(i, 6, 0), 1); }
-    for (i = -4; i <= 6; i += 2) { c.strokeStyle = "rgba(255,255,255,.06)"; seg(c, P(-4, i, 0), P(16, i, 0), 1); }
-    c.strokeStyle = "rgba(255,123,114,.55)"; seg(c, P(0, 0, 0), P(16, 0, 0), 1);
-    c.strokeStyle = "rgba(126,226,168,.55)"; seg(c, P(0, 0, 0), P(0, -4, 0), 1);
+    for (i = -4; i <= 16; i += 2) { c.strokeStyle = "rgba(20,26,34,.13)"; seg(c, P(i, -4, 0), P(i, 6, 0), 1); }
+    for (i = -4; i <= 6; i += 2) { c.strokeStyle = "rgba(20,26,34,.13)"; seg(c, P(-4, i, 0), P(16, i, 0), 1); }
+    c.strokeStyle = "rgba(190,50,42,.75)"; seg(c, P(0, 0, 0), P(16, 0, 0), 1);
+    c.strokeStyle = "rgba(30,130,74,.75)"; seg(c, P(0, 0, 0), P(0, -4, 0), 1);
     if (S.rhino.wall <= 0) return;
     var at = function (u, v) { return P(u, 0, v); };
     c.globalAlpha = S.rhino.wall;
-    poly(c, [at(0, 0), at(WALL.w, 0), at(WALL.w, WALL.h), at(0, WALL.h)], "rgba(255,255,255,.05)", INK, 1.2);
+    poly(c, [at(0, 0), at(WALL.w, 0), at(WALL.w, WALL.h), at(0, WALL.h)], "rgba(255,255,255,.3)", "#262c34", 1.2);
     c.globalAlpha = 1;
     if (S.rhino.pat > 0) pattern(c, at, S.rhino.pat, true);
     if (S.rhino.pat >= 1) {
-      c.fillStyle = "#aeb4bd"; c.font = '12px "Segoe UI",sans-serif'; c.textAlign = "right";
+      c.fillStyle = "#1f242b"; c.font = '600 12.5px "Segoe UI",sans-serif'; c.textAlign = "right";
       c.fillText(tiles().length + " tiles", w - 14, 27);
     }
   }
@@ -200,7 +201,7 @@
       c.lineCap = "butt"; c.lineWidth = 1.3;
       if (A.walls) { c.strokeStyle = INK; WALLS.forEach(function (l, i) { seg(c, at(l[0], l[1]), at(l[2], l[3]), smooth(k * 1.6 - i * 0.1)); }); }
       if (A.doors) DOORS.forEach(function (d, i) { if (k > 1.1 + i * 0.15) { c.strokeStyle = BLUE; c.lineWidth = 1; door(c, at, d); } });
-      c.fillStyle = "#9aa3ad"; c.font = '11px Consolas,monospace'; c.textAlign = "center";
+      c.fillStyle = "#d5dbe3"; c.font = '12px Consolas,monospace'; c.textAlign = "center";
       if (A.rooms) ROOMS.forEach(function (r, i) { if (k > 2 + i * 0.15) { var p = at(r[1], r[2]); c.fillText(r[0].toUpperCase(), p[0], p[1]); } });
     }
     if (A.lights) LIGHTS.forEach(function (l, i) {
@@ -215,7 +216,7 @@
     c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.moveTo(x, 0); c.lineTo(x, h - 30); c.stroke();
     c.strokeRect(x - 4, y - 4, 8, 8);
     c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(0, h - 28, w, 28);
-    c.fillStyle = "#aeb4bd"; c.font = "12px Consolas,monospace"; c.textAlign = "left";
+    c.fillStyle = "#e3e8ee"; c.font = "12px Consolas,monospace"; c.textAlign = "left";
     c.fillText("Command: " + A.line, 12, h - 10);
   }
   panes.acad.addEventListener("pointermove", function (e) {

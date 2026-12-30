@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Octopus · Control</title>
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<div id="dim"></div>
+<canvas id="body" aria-hidden="true"></canvas>
+<canvas id="lines" aria-hidden="true"></canvas>
+<main id="stage" hidden>
+  <header id="caption">
+    <h1 id="title"></h1>
+    <canvas id="word" aria-hidden="true"></canvas>
+    <p id="line"></p>
+    <ul id="programs"></ul>
+  </header>
+  <div id="cards"></div>
+  <nav id="acts">
+    <button id="smaller" class="first">Make it small</button>
+    <button id="off">Turn off on their screens</button>
+    <button id="end">End control</button>
+  </nav>
+  <p id="hint">Click anywhere to make it small</p>
+</main>
+<aside id="corner" hidden>
+  <button id="grab" aria-label="Octopus. Press to see more, drag to move"></button>
+  <div id="says"><b id="head"></b><span id="what"></span></div>
+  <div id="more"></div>
+</aside>
+<script src="octopus-body.js"></script>
+<script src="octopus-word.js"></script>
+<script src="control.js"></script>
+</body>
+</html>
